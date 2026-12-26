@@ -18,6 +18,7 @@
     const cabinet = room.closest('.cabinet');
     let sequence = '', last = 0, until = 0, idleTimer, endTimer, audio;
     let movement;
+    const at = { x: 0, y: 0 };   // dónde está parado Smiley, en píxeles del cuarto
 
     function melody(notes) {
       if (!audio || sound.getAttribute('aria-pressed') !== 'true') return;
@@ -63,6 +64,11 @@
       banner.hidden = true;
       dust.style.transform = '';
     }
+    function place() {
+      actor.style.setProperty('--px', at.x * state.k + 'px');
+      actor.style.setProperty('--py', at.y * state.k + 'px');
+    }
+    window.addEventListener('resize', place);
     function input(key) {
       if (state.busy || performance.now() < until) return;
       const now = performance.now();
@@ -75,13 +81,18 @@
         if (key !== 'A' && !CP.reduced()) {
           const dx = (key === 'R' ? 1 : key === 'L' ? -1 : 0) * 12 * state.k;
           const dy = (key === 'U' ? -8 : key === 'D' ? 3 : 0) * state.k;
-          movement = actor.animate([{transform:'none'}, {transform:'translate('+dx+'px,'+dy+'px)', offset:.42}, {transform:'none'}],
-            {duration:480, easing:'steps(8)'});
+          movement = actor.animate([{transform:'none'}, {transform:'translateY('+(dx ? -6 * state.k : dy)+'px)', offset:.42}, {transform:'none'}],
+            {duration:340, easing:'steps(6)'});
         }
+        // Camina de verdad: se queda donde lo dejan
+        at.x = Math.max(-54, Math.min(54, at.x + (key === 'R' ? 14 : key === 'L' ? -14 : 0)));
+        at.y = Math.max(-8, Math.min(5, at.y + (key === 'U' ? -4 : key === 'D' ? 4 : 0)));
+        place();
         return;
       }
       const [effect, label, pose] = secrets[combo];
       sequence = '';
+      at.x = at.y = 0; place();   // los trucos se hacen en el centro del cuarto
       until = now + 2800;
       room.dataset.secret = effect;
       banner.textContent = label;
@@ -117,5 +128,70 @@
     }
     idle();
     return reset;
+  };
+
+  // ------------------------------------------------------------------
+  // Remodelación al subir de nivel: el cuarto viejo se cae pared por pared
+  // (izquierda, techo, derecha, piso) y debajo ya está el nuevo.
+  // ------------------------------------------------------------------
+  CP.remodel = async function (stage, from, to) {
+    if (CP.reduced()) return;
+    const load = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
+    const [old] = await Promise.all([load(from), load(to)]);
+    const W = 320, H = 180, T = 20;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    canvas.setAttribute('aria-hidden', 'true');
+    const g = canvas.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.drawImage(old, 0, 0, W, H);
+    stage.prepend(canvas);
+    const tiles = [];
+    for (let y = 0; y < H; y += T) for (let x = 0; x < W; x += T) {
+      const u = (x + T / 2) / W - .5, v = (y + T / 2) / H - .5;
+      const wall = Math.abs(u) > Math.abs(v) ? (u < 0 ? 0 : 2) : (v < 0 ? 1 : 3);
+      tiles.push({ x, y, t: wall * 320 + Math.random() * 240, s: 0 });
+    }
+    const start = performance.now();
+    // La promesa se cumple enseguida: el que llama cambia el fondo con el lienzo ya puesto
+    (function step() {
+      const now = performance.now() - start;
+      tiles.forEach(b => {
+        if (b.s === 0 && now > b.t) { g.fillStyle = '#FF1011'; g.fillRect(b.x, b.y, T, T); g.fillStyle = '#A50A0B'; g.fillRect(b.x, b.y + T - 4, T, 4); g.fillRect(b.x + T - 2, b.y, 2, T); b.s = 1; }
+        if (b.s === 1 && now > b.t + 130) { g.clearRect(b.x, b.y, T, T); b.s = 2; }
+      });
+      if (tiles.some(b => b.s < 2)) setTimeout(step, 50); else canvas.remove();
+    })();
+  };
+
+  // Recibo por debajo de la puerta con los puntos que acaban de llegar
+  CP.receipt = function (stage, points) {
+    const old = stage.querySelector('.recibo');
+    if (old) old.remove();
+    const el = document.createElement('div');
+    el.className = 'recibo';
+    el.setAttribute('aria-hidden', 'true');
+    el.append('LLEGARON');
+    const n = document.createElement('b');
+    n.textContent = '+' + points;
+    el.append(n, 'PUNTOS');
+    stage.appendChild(el);
+    if (CP.reduced()) { setTimeout(() => el.remove(), 2600); return; }
+    el.animate([
+      { transform: 'translateY(100%)', easing: 'steps(8)' }, { transform: 'none', offset: .24 },
+      { transform: 'none', offset: .8, easing: 'steps(6)' }, { transform: 'translateY(-160%)' }
+    ], { duration: 2700, fill: 'forwards' }).finished.catch(() => {}).then(() => el.remove());
+  };
+
+  CP.stamp = function (host) {
+    const el = document.createElement('div');
+    el.className = 'sello-cp';
+    el.setAttribute('aria-hidden', 'true');
+    ['NEGOCIO', 'REDONDO.'].forEach(w => { const s = document.createElement('span'); s.textContent = w; el.appendChild(s); });
+    host.appendChild(el);
+    if (CP.reduced()) return;
+    const flat = 'translate(-50%,-50%) rotate(-8deg)';
+    el.animate([{ transform: 'translate(-50%,-50%) rotate(-24deg) scale(3)', opacity: 0 }, { transform: flat + ' scale(.92)', opacity: 1, offset: .7 }, { transform: flat, opacity: 1 }],
+      { duration: 260, delay: 350, easing: 'steps(6)', fill: 'backwards' });
   };
 })(window.CPClub);

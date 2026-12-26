@@ -6,7 +6,7 @@
   'use strict';
 
   const STORE_COORDS = {
-    bucaramanga: { lat: 7.1210, lng: -73.1198, zoom: 15 }
+    bucaramanga: { lat: 7.1232, lng: -73.1106, zoom: 16 } // Cra 35 entre calles 37 y 38
   };
 
   let leafletLoading = null;

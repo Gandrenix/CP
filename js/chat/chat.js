@@ -123,8 +123,8 @@ window.CPChat = window.CPChat || {};
     // del widget y el clic lo encuentra casi listo (sin abrirlo todavía).
     ui.mount({ onOpen: open, onToggle: toggle, onWarm: () => widget.load().catch(() => {}) });
 
-    // El hero ya tiene su propia composición en la esquina inferior derecha
-    // (el sello "Hecho para el antojo"); el botón entra cuando se sale de él.
+    // En el primer pantallazo solo compiten la burger y VER MENÚ; el botón del
+    // chat entra cuando se sale de él.
     const hero = document.getElementById('hero');
     if (hero && 'IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {

@@ -5,752 +5,276 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CUATRO PAREDES | Smiley Face Burgers &amp; Stuff</title>
   <meta name="description" content="Cuatro Paredes - Burgers, papas y sodas de la casa en Bucaramanga. Smiley face burgers & stuff.">
-  
-  <!-- Estilos CSS -->
+  <meta name="theme-color" content="#FEF9EF">
+
+  <!-- Las animaciones de texto solo ocultan contenido si hay JavaScript -->
+  <script>
+    document.documentElement.classList.add('js');
+    // Movimiento: lo que diga el sistema, salvo que la persona lo haya cambiado en el pie
+    try { window.cpMotion = localStorage.getItem('cp-motion'); } catch (e) { /* sin almacenamiento */ }
+    window.cpMotion = window.cpMotion ? window.cpMotion === '1' : matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    document.documentElement.classList.toggle('motion', window.cpMotion);
+    // La caja de entrada sale una vez por visita; nunca con enlaces directos a una sección
+    try {
+      if (!location.hash && !sessionStorage.getItem('cp-intro') && window.cpMotion) document.documentElement.classList.add('intro');
+    } catch (e) { /* sin almacenamiento: entra directo */ }
+  </script>
+
+  <link rel="preload" href="assets/fonts/Supply-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/azul_maple_hero.webp" as="image">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/chat.css">
+  <link rel="stylesheet" href="css/motion.css">
   <!-- Adelanta la conexión (DNS + TLS) con el chat: el widget se descarga solo cuando se necesita -->
   <link rel="preconnect" href="https://widget.liveconnect.chat" crossorigin>
   <link rel="preconnect" href="https://pagegearliveconnect.firebaseio.com" crossorigin>
-  
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23EE282F'/><text x='50%' y='65%' font-size='50' font-family='sans-serif' font-weight='900' fill='white' text-anchor='middle'>CP</text></svg>">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23FF1011'/><text x='50%' y='65%' font-size='50' font-family='sans-serif' font-weight='900' fill='white' text-anchor='middle'>CP</text></svg>">
 </head>
 <body>
 
-  <!-- ========================================================================
-       BARRA DE NAVEGACIÓN SUPERIOR (Sticky & Fiel al Mockup)
-       ======================================================================== -->
-  <header class="site-header" id="siteHeader">
-    <div class="container header-container">
-      <nav class="header-nav" aria-label="Navegación Principal">
-        <a href="#menu" class="nav-link">MENÚ</a>
-        <a href="#pedir" class="nav-link">PEDIR</a>
-        <a href="#temporada" class="nav-link">TEMPORADA</a>
-        <a href="#cp-world" class="nav-link">CP WORLD</a>
-        <a href="/club/" class="nav-link">CP CLUB</a>
-      </nav>
+  <!-- ======================== CARGA: la caja (css/motion.css, js/intro.js) ======================== -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-cover"></div>
+    <div class="wall wall-l"></div><div class="wall wall-r"></div><div class="wall wall-t"></div><div class="wall wall-b"></div>
+    <div class="intro-room">
+      <b style="--r:0deg">CUATRO</b><b style="--r:90deg">PAREDES</b><b style="--r:180deg">CUATRO</b><b style="--r:270deg">PAREDES</b>
+      <div class="capas">
+        <i style="--t:419;--o:725;--h:100"></i>
+        <i style="--t:387;--o:666;--h:55"></i>
+        <i style="--t:313;--o:450;--h:102"></i>
+        <i style="--t:281;--o:556;--h:106"></i>
+        <i style="--t:235;--o:362;--h:84"></i>
+        <i style="--t:188;--o:268;--h:90"></i>
+        <i style="--t:131;--o:170;--h:94"></i>
+        <i style="--t:0;--o:0;--h:166"></i>
+      </div>
+      <p class="intro-word"></p>
+    </div>
+    <p class="intro-skip">TOCA PARA ENTRAR</p>
+  </div>
+  <script src="js/intro.js"></script>
 
-      <a href="#hero" class="header-logo" aria-label="Inicio Cuatro Paredes">
-        <span class="logo-cuatro">CUATRO</span>
-        <span class="logo-paredes">PAREDES</span>
+  <!-- ======================== ENCABEZADO ======================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-row">
+      <a href="#hero" class="brand" aria-label="Cuatro Paredes, inicio">
+        <span class="ico ico-smiley" aria-hidden="true"></span>
+        <span class="brand-name" aria-hidden="true"><span>CUATRO</span> <span>PAREDES</span></span>
       </a>
 
-      <div class="header-actions">
-        <button class="cart-trigger-btn" id="cartTriggerBtn" aria-label="Abrir Carrito de Compras">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-          </svg>
-          <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
-        </button>
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <a href="#menu">MENÚ</a>
+        <a href="#cp-world">CP WORLD</a>
+        <a href="#club">CP CLUB</a>
+        <a href="#casas">LAS CASAS</a>
+      </nav>
 
-        <a href="#pedir" class="btn-pedir-header">PEDIR AHORA &rarr;</a>
+      <button type="button" class="btn btn-red header-order" data-order-open><span data-order-label>HACER PEDIDO</span></button>
 
-        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Menú Móvil">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Menú Desplegable Móvil -->
-    <div class="mobile-nav-drawer" id="mobileNavDrawer">
-      <a href="#menu" class="nav-link">MENÚ</a>
-      <a href="#pedir" class="nav-link">PEDIR</a>
-      <a href="#temporada" class="nav-link">TEMPORADA</a>
-      <a href="#casas" class="nav-link">LAS CASAS</a>
-      <a href="#cp-world" class="nav-link">CP WORLD</a>
-      <a href="/club/" class="nav-link">CP CLUB</a>
-      <a href="#eventos" class="nav-link">EVENTOS</a>
-      <a href="#galeria" class="nav-link">GALERÍA</a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir navegación" aria-expanded="false" aria-controls="mainNav"></button>
     </div>
   </header>
 
   <main>
-    <!-- ========================================================================
-         PANEL 1: HERO & EL ANTOJO
-         ======================================================================== -->
-    <section class="hero-section" id="hero">
-      <!-- Escena de fondo real (foto de mesa Cuatro Paredes) a pantalla
-           completa; el degradado asegura contraste del texto sin importar
-           el tamaño de pantalla o el recorte del object-fit. -->
-      <div class="hero-scene" id="heroScene" aria-hidden="true">
-        <img src="assets/img/hero_scene_bg.jpg" alt="" class="hero-scene-bg" id="heroSceneBg">
-        <div class="hero-scene-overlay"></div>
-      </div>
-
-      <!-- La hamburguesa se dimensiona a la altura completa de la escena de
-           fondo (proporcional a sus propias dimensiones) y se alinea al
-           borde derecho de la sección, no de la columna del grid. -->
-      <img src="assets/img/hero_burger_cutout.png" alt="Burger Azul Maple de Cuatro Paredes" class="hero-burger-cutout" id="heroBurgerCutout">
-
+    <!-- ======================== INICIO ======================== -->
+    <section class="hero" id="hero">
       <div class="container hero-grid">
-        <div class="hero-content">
-          <h1 class="hero-title-giant">
-            CUATRO<br>PAREDES
+        <div class="hero-copy">
+          <p class="eyebrow">SMILEY FACE BURGERS &amp; STUFF.</p>
+          <h1 class="tall hero-title" aria-label="Burgers con ánimo de lucro.">
+            <span class="tall-ln" aria-hidden="true"><span class="smash" style="--n:7">BURGERS</span></span>
+            <span class="tall-ln" aria-hidden="true"><span class="smash" style="--n:9">CON ÁNIMO</span></span>
+            <span class="tall-ln" aria-hidden="true"><span class="smash" style="--n:9">DE LUCRO.</span></span>
           </h1>
-          <div class="hero-subheadings">
-            SMILEY FACE<br>
-            BURGERS<br>
-            &amp; STUFF.
-          </div>
-          <div class="hero-cta-block">
-            <a href="#pedir" class="hero-btn-pedir">
-              PEDIR AHORA &rarr;
-            </a>
-            <div class="hero-location-tag">
-              <img src="assets/img/icon-smiley.svg" alt="" class="hero-smiley-icon" aria-hidden="true">
-              BUCARAMANGA
-            </div>
-          </div>
+          <p class="hero-lead">La vida es compleja, comer debe ser simple.</p>
+          <a href="#menu" class="btn btn-black">VER MENÚ</a>
         </div>
 
-        <div class="hero-media" id="heroMedia"></div>
-      </div>
-
-      <!-- Sello independiente, anclado a la esquina real de la sección (no
-           a la columna del grid) para poder ponerlo grande, al frente de
-           todo, en la esquina inferior derecha real del hero. Va al final
-           del DOM para que en mobile (donde pasa a position:static) caiga
-           después del texto, no antes. -->
-      <div class="hero-stamp-badge">
-        HECHO<br>PARA EL<br>ANTOJO.
+        <figure class="hero-photo">
+          <img src="assets/img/azul_maple_hero.webp" width="1148" height="832" alt="Dos manos sostienen una burger Azul Maple con queso derretido y cebolla caramelizada" fetchpriority="high">
+          <figcaption><span>AZUL MAPLE</span><span>EXPERIMENTO #2</span></figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- Franja EL ANTOJO (Panel 1 Inferior) -->
-    <section class="el-antojo-section" id="el-antojo">
+    <div class="strip">
+      <div class="tape" id="tape"><span>PAN, QUESO, SALSA, CARNE, CEBOLLA, TOMATE, LECHUGA.</span></div>
+    </div>
+
+    <!-- ======================== MENÚ ======================== -->
+    <section class="section" id="menu">
       <div class="container">
-        <div class="el-antojo-header">
-          <h2 class="el-antojo-title">EL ANTOJO</h2>
-          <a href="#menu" class="el-antojo-ver-menu">VER MENÚ &rarr;</a>
+        <h2 class="tall section-title" id="menuTitle" data-type>LAS BURGERS.</h2>
+
+        <div class="menu-tabs" id="menuTabs" role="group" aria-label="Categorías del menú">
+          <button type="button" data-cat="burgers" aria-pressed="true">BURGERS</button>
+          <button type="button" data-cat="combos" aria-pressed="false">COMBOS</button>
+          <button type="button" data-cat="papas" aria-pressed="false">PAPAS</button>
+          <button type="button" data-cat="bebidas" aria-pressed="false">BEBIDAS</button>
+          <button type="button" data-cat="adiciones" aria-pressed="false">ADICIONES</button>
         </div>
 
-        <div class="el-antojo-grid">
-          <!-- Card Sencilla -->
-          <div class="antojo-card" onclick="handleMenuOrder('burgers', 'sencilla')">
-            <div class="antojo-card-img-wrap">
-              <img src="assets/img/burger_sencilla_combo.jpg" alt="Hamburguesa Sencilla" loading="lazy">
-            </div>
-            <h3 class="antojo-card-name">SENCILLA</h3>
-            <span class="antojo-card-price">$24.900</span>
-          </div>
-
-          <!-- Card Hot Sweet -->
-          <div class="antojo-card" onclick="handleMenuOrder('burgers', 'hot-sweet')">
-            <div class="antojo-card-img-wrap">
-              <img src="assets/img/burger_hot_sweet.jpg" alt="Hot Sweet Burger" loading="lazy">
-            </div>
-            <h3 class="antojo-card-name">HOT SWEET</h3>
-            <span class="antojo-card-price">$27.000</span>
-          </div>
-
-          <!-- Card Trufada -->
-          <div class="antojo-card" onclick="handleMenuOrder('burgers', 'trufada')">
-            <div class="antojo-card-img-wrap">
-              <img src="assets/img/burger_trufada.jpg" alt="Burger Trufada" loading="lazy">
-            </div>
-            <h3 class="antojo-card-name">TRUFADA</h3>
-            <span class="antojo-card-price">$29.000</span>
-          </div>
-
-          <!-- Card Azul Maple -->
-          <div class="antojo-card" onclick="handleMenuOrder('burgers', 'azul-maple')">
-            <div class="antojo-card-img-wrap">
-              <img src="assets/img/burger_azul_maple.jpg" alt="Burger Azul Maple" loading="lazy">
-            </div>
-            <h3 class="antojo-card-name">AZUL MAPLE</h3>
-            <span class="antojo-card-price">$29.000</span>
-          </div>
-        </div>
+        <!-- Se llena desde js/menu-data.js -->
+        <div id="menuItems"></div>
       </div>
     </section>
 
-    <!-- ========================================================================
-         PANEL 2: MENÚ COMPLETO
-         ======================================================================== -->
-    <section class="menu-section" id="menu">
-      <div class="container">
-        <h2 class="section-title-giant">MENÚ</h2>
-
-        <div class="menu-layout">
-          <!-- Categorías Laterales -->
-          <aside class="menu-sidebar">
-            <div class="menu-categories-list">
-              <button class="menu-cat-btn active" data-cat="burgers">BURGERS</button>
-              <button class="menu-cat-btn" data-cat="papas">PAPAS</button>
-              <button class="menu-cat-btn" data-cat="combos">COMBOS</button>
-              <button class="menu-cat-btn" data-cat="adiciones">ADICIONES</button>
-              <button class="menu-cat-btn" data-cat="bebidas">BEBIDAS</button>
-            </div>
-          </aside>
-
-          <!-- Lista de Items Dinámicos -->
-          <div class="menu-items-grid" id="menuItemsContainer">
-            <!-- Renderizado dinámico desde menu-data.js -->
-          </div>
+    <!-- ======================== CP WORLD ======================== -->
+    <section class="section world" id="cp-world">
+      <div class="container world-grid">
+        <div class="world-copy">
+          <h2 class="tall world-title" data-type>CP|WORLD.</h2>
+          <p>Experimentos, colaboraciones, eventos y merch.</p>
+          <button type="button" class="btn btn-black" id="worldToggle" aria-expanded="false" aria-controls="worldList">EXPLORAR CP</button>
         </div>
+
+        <figure class="world-art" id="worldArt">
+          <img src="assets/img/cp_world_arte.webp" width="1229" height="919" loading="lazy" alt="Ilustración de CP: tres futbolistas en línea roja, Colombia contra Suiza">
+          <figcaption>ARCHIVO GRÁFICO DE CP</figcaption>
+        </figure>
+
+        <!-- Lo que aún no está confirmado se marca PRONTO: no se inventan fechas, precios ni aliados -->
+        <ul class="world-list" id="worldList" hidden>
+          <li><b>EXPERIMENTOS</b><span>#1 Trufada, #2 Azul Maple</span><a href="#menu" data-menu-cat="burgers">VER BURGERS</a></li>
+          <li><b>JUEGOS</b><span>CP Burger Breaker</span><button type="button" id="openArcade">JUGAR</button></li>
+          <li><b>EVENTOS</b><span>Burger Dealers, jueves de ajedrez</span><i>PRONTO</i></li>
+          <li><b>COLABORACIONES</b><span>CP con artistas y marcas</span><i>PRONTO</i></li>
+          <li><b>MERCH</b><span>Gorras, stickers y objetos</span><i>PRONTO</i></li>
+        </ul>
       </div>
     </section>
 
-    <!-- ========================================================================
-         PANEL 3: TEMPORADA & ARCHIVO CP
-         ======================================================================== -->
-    <section class="temporada-section" id="temporada">
-      <div class="container">
-        <div class="section-header-wrap">
-          <h2 class="section-title-giant">TEMPORADA</h2>
-          <span class="section-subtitle-right" id="seasonCounter">01 / 02</span>
-        </div>
-
-        <!-- Hero Box Dividido -->
-        <div class="temporada-hero-box">
-          <div class="temporada-media-wrap">
-            <img src="assets/img/burger_azul_maple.jpg" alt="Burger Azul Maple" id="seasonImage">
-          </div>
-          <div class="temporada-info-block">
-            <h3 class="temporada-burger-name" id="seasonTitle">AZUL MAPLE</h3>
-            <p class="temporada-burger-desc" id="seasonDesc">
-              Pan de papa, carne, dip de queso azul, cebolla caramelizada en miel de maple y queso mozzarella. Nuestro segundo experimento.
-            </p>
-            <div class="temporada-burger-price" id="seasonPrice">$29.000</div>
-            <button class="btn-temporada-pedir" id="seasonOrderBtn">PEDIR AHORA &rarr;</button>
-            <span class="temporada-disclaimer" id="seasonNote">Agranda a doble por $45.500.</span>
-          </div>
-        </div>
-
-        <!-- Controles Anterior / Siguiente -->
-        <div class="temporada-nav-controls">
-          <button class="temporada-ctrl-btn" id="seasonPrevBtn">&larr; ANTERIOR</button>
-          <button class="temporada-ctrl-btn" id="seasonNextBtn">SIGUIENTE &rarr;</button>
-        </div>
-
-        <!-- Otros experimentos de temporada -->
-        <div class="season-archive-block">
-          <h3 class="season-archive-title">OTROS EXPERIMENTOS</h3>
-
-          <div class="season-thumbs-grid">
-            <div class="season-thumb-card">
-              <img src="assets/img/burger_azul_maple.jpg" alt="Azul Maple" class="season-thumb-img">
-              <div class="season-thumb-name">AZUL MAPLE</div>
-              <div class="season-thumb-year">EXPERIMENTO #2</div>
-            </div>
-            <div class="season-thumb-card">
-              <img src="assets/img/burger_trufada.jpg" alt="Burger Trufada" class="season-thumb-img">
-              <div class="season-thumb-name">TRUFADA</div>
-              <div class="season-thumb-year">EXPERIMENTO #1</div>
-            </div>
-          </div>
-        </div>
+    <!-- ======================== CP CLUB (la app vive en /club/, Worker aparte) ======================== -->
+    <section class="section club" id="club">
+      <div class="container club-row">
+        <h2 class="tall section-title" data-type>CP CLUB.</h2>
+        <p>Tu celular es tu tarjeta. Consulta tus puntos y cámbialos por comida.</p>
+        <a href="/club/" class="btn btn-black">ENTRAR AL CLUB</a>
       </div>
     </section>
 
-    <!-- ========================================================================
-         PANEL 4: PEDIR (Fondo Oscuro Fiel al Mockup)
-         ======================================================================== -->
-    <section class="pedir-section" id="pedir">
-      <div class="container">
-        <h2 class="section-title-giant" style="margin-bottom: 30px;">PEDIR</h2>
-
-        <div class="pedir-grid">
-          <!-- Columna Izquierda: Formulario de Selección -->
-          <div class="pedir-form-col">
-            <div class="pedir-step-block">
-              <h3>¿CÓMO QUIERES?</h3>
-              <div class="pedir-btn-group">
-                <button class="pedir-toggle-btn active" data-order-mode="DOMICILIO">DOMICILIO</button>
-                <button class="pedir-toggle-btn" data-order-mode="RECOGER">RECOGER</button>
-              </div>
-            </div>
-
-            <button class="btn-pedir-continuar" id="pedirContinueBtn">
-              CONTINUAR &rarr;
-            </button>
-
-            <!-- Canales Directos -->
-            <div class="pedir-channels-block">
-              <span>TAMBIÉN PUEDES PEDIR POR:</span>
-              <div class="pedir-channels-row">
-                <a href="https://api.whatsapp.com/send?phone=573178705555&text=Hola%20Cuatro%20Paredes%2C%20quiero%20hacer%20un%20pedido%20directo" target="_blank" rel="noopener" class="pedir-channel-btn" aria-label="Pedir por WhatsApp">
-                  <svg viewBox="205 325 191 192">
-                    <path fill-rule="nonzero" d="M 340.722656 438.273438 C 338.539062 437.183594 327.804688 431.902344 325.804688 431.175781 C 323.800781 430.445312 322.347656 430.082031 320.890625 432.265625 C 319.433594 434.453125 315.25 439.367188 313.976562 440.824219 C 312.703125 442.28125 311.429688 442.460938 309.246094 441.371094 C 307.0625 440.277344 300.027344 437.972656 291.6875 430.539062 C 285.199219 424.75 280.816406 417.601562 279.542969 415.417969 C 278.269531 413.230469 279.410156 412.050781 280.5 410.964844 C 281.484375 409.988281 282.683594 408.414062 283.777344 407.140625 C 284.867188 405.867188 285.230469 404.953125 285.960938 403.5 C 286.6875 402.042969 286.324219 400.765625 285.777344 399.675781 C 285.230469 398.582031 280.867188 387.839844 279.046875 383.46875 C 277.273438 379.214844 275.472656 379.789062 274.132812 379.722656 C 272.859375 379.660156 271.40625 379.644531 269.949219 379.644531 C 268.496094 379.644531 266.128906 380.191406 264.128906 382.375 C 262.125 384.5625 256.484375 389.84375 256.484375 400.585938 C 256.484375 411.328125 264.308594 421.707031 265.402344 423.164062 C 266.492188 424.621094 280.796875 446.664062 302.695312 456.117188 C 307.90625 458.367188 311.972656 459.710938 315.144531 460.714844 C 320.375 462.378906 325.132812 462.144531 328.894531 461.582031 C 333.089844 460.953125 341.8125 456.300781 343.632812 451.203125 C 345.449219 446.105469 345.449219 441.734375 344.90625 440.824219 C 344.359375 439.914062 342.902344 439.367188 340.722656 438.273438 M 300.886719 492.648438 L 300.855469 492.648438 C 287.824219 492.644531 275.042969 489.144531 263.890625 482.53125 L 261.238281 480.957031 L 233.753906 488.164062 L 241.089844 461.375 L 239.363281 458.628906 C 232.09375 447.066406 228.253906 433.707031 228.257812 419.988281 C 228.273438 379.960938 260.855469 347.390625 300.914062 347.390625 C 320.308594 347.402344 338.546875 354.960938 352.257812 368.683594 C 365.96875 382.40625 373.515625 400.648438 373.507812 420.046875 C 373.492188 460.082031 340.914062 492.648438 300.886719 492.648438 M 362.695312 358.257812 C 346.195312 341.746094 324.257812 332.648438 300.882812 332.640625 C 252.722656 332.640625 213.527344 371.820312 213.507812 419.984375 C 213.5 435.378906 217.523438 450.40625 225.171875 463.652344 L 212.773438 508.914062 L 259.09375 496.769531 C 271.855469 503.726562 286.226562 507.394531 300.847656 507.402344 L 300.886719 507.402344 C 300.886719 507.402344 300.882812 507.402344 300.886719 507.402344 C 349.042969 507.402344 388.242188 468.214844 388.261719 420.054688 C 388.269531 396.714844 379.191406 374.765625 362.695312 358.257812 "/>
-                  </svg>
-                  <span>WhatsApp</span>
-                </a>
-
-                <a href="https://www.rappi.com.co" target="_blank" rel="noopener" class="pedir-channel-btn" aria-label="Pedir por Rappi">
-                  <svg viewBox="15 487 871 317">
-                    <path fill-rule="nonzero" d="M 864.515625 587.515625 C 819.78125 626.675781 780.105469 629.132812 732.457031 594.054688 C 710.546875 577.945312 690.921875 558.746094 668.957031 542.722656 C 651.957031 530.328125 633.992188 518.015625 614.59375 510.359375 C 581.03125 497.074219 546.980469 501.589844 516.328125 520.214844 C 495.503906 532.867188 476.539062 548.636719 457.230469 563.660156 C 454.511719 565.746094 452.488281 566.890625 450.429688 566.804688 C 448.371094 566.890625 446.34375 565.746094 443.628906 563.660156 C 424.320312 548.636719 405.351562 532.867188 384.527344 520.214844 C 353.90625 501.589844 319.828125 497.074219 286.261719 510.359375 C 266.867188 518.015625 248.898438 530.328125 231.902344 542.722656 C 209.933594 558.746094 190.3125 577.945312 168.402344 594.054688 C 120.753906 629.132812 81.078125 626.675781 36.34375 587.515625 C 32.65625 584.285156 28.972656 581.058594 25.289062 577.859375 C 31.945312 614.707031 46.3125 647.757812 67.507812 677.753906 C 94.558594 716.03125 130.039062 743.453125 174.570312 758.507812 C 278.664062 793.699219 410.152344 744.652344 450.429688 652.074219 C 490.707031 744.652344 622.195312 793.699219 726.289062 758.507812 C 770.820312 743.453125 806.296875 716.03125 833.351562 677.753906 C 854.546875 647.757812 868.914062 614.707031 875.570312 577.859375 C 871.886719 581.058594 868.203125 584.285156 864.515625 587.515625 "/>
-                  </svg>
-                  <span>Rappi</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Columna Derecha: Foto de Papas y Nota Caligráfica -->
-          <div class="pedir-media-col">
-            <div class="pedir-media-wrap">
-              <img src="assets/img/papas_trufadas.jpg" alt="Papas trufadas de Cuatro Paredes" loading="lazy">
-            </div>
-            <div class="pedir-handwritten-note">
-              LA BURGER LLEGA.<br>TÚ DISFRUTA.
-            </div>
-          </div>
+    <!-- ======================== LAS CASAS ======================== -->
+    <section class="section casas" id="casas">
+      <div class="container casas-grid">
+        <div class="casas-photo">
+          <img src="assets/img/store_bucaramanga.jpg" width="1200" height="1600" loading="lazy" alt="Fachada de Cuatro Paredes de noche, con las mesas llenas">
         </div>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         CP CLUB (puntos por celular). La app vive en /club/ (Worker aparte con rutas).
-         ======================================================================== -->
-    <section class="cp-club-section" id="club">
-      <div class="container">
-        <div class="section-header-wrap">
-          <h2 class="section-title-giant">CP CLUB</h2>
-          <span class="section-subtitle-right">TU CELULAR ES TU TARJETA.</span>
+        <div class="casas-info">
+          <h2 class="tall section-title" data-type>LAS CASAS.</h2>
+          <p class="casas-lead">Ven por las burgers. Quédate porque estás parchado.</p>
+          <p class="estado" id="estado" hidden></p>
+          <dl>
+            <div><dt>BUCARAMANGA</dt><dd>Cra 35 #37-46, El Prado.</dd></div>
+            <div><dt>FLORIDA</dt><dd>Calle 26 #11-86, Lagos 1.<br>Solo para recoger.</dd></div>
+            <div><dt>HORARIO</dt><dd>Lunes a jueves, 12:00 a 10:30 p.m.<br>Viernes a domingo y festivos, 12:00 a 11:00 p.m.</dd></div>
+          </dl>
+          <button type="button" class="btn btn-black" id="openMap">CÓMO LLEGAR</button>
         </div>
-
-        <div class="cp-club-grid">
-          <div class="cp-club-card-preview">
-            <a class="club-card-3d-wrap club-room-link" href="/club/" aria-label="Entrar al CP Club">
-              <img src="club/assets/room_2.png" alt="Smiley en su cuarto del CP Club" width="160" height="90" loading="lazy">
-            </a>
-          </div>
-
-          <div class="cp-club-perks-col">
-            <div class="cp-club-perk-row">
-              <div class="cp-club-perk-icon">
-                <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              </div>
-              <div>
-                <h4 class="cp-club-perk-title">PUNTOS</h4>
-                <p class="cp-club-perk-desc">Un punto por cada $1.000 que consumes. Solo di tu celular al cobrar: <b>30 puntos de bienvenida</b> la primera vez.</p>
-              </div>
-            </div>
-
-            <div class="cp-club-perk-row">
-              <div class="cp-club-perk-icon">
-                <svg viewBox="0 0 24 24"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg>
-              </div>
-              <div>
-                <h4 class="cp-club-perk-title">PREMIOS</h4>
-                <p class="cp-club-perk-desc">Desde una adición hasta un Combo para dos. Tú decides cuándo canjear.</p>
-              </div>
-            </div>
-
-            <div class="cp-club-perk-row">
-              <div class="cp-club-perk-icon">
-                <svg viewBox="0 0 24 24"><path d="M12 6a2 2 0 0 0 2-2c0-.38-.11-.73-.29-1.03L12 0l-1.71 2.97c-.18.3-.29.65-.29 1.03a2 2 0 0 0 2 2zm6 3h-1V8c0-.55-.45-1-1-1h-1c-.55 0-1 .45-1 1v1H9V8c0-.55-.45-1-1-1H7c-.55 0-1 .45-1 1v1H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V11c0-1.1-.9-2-2-2z"/></svg>
-              </div>
-              <div>
-                <h4 class="cp-club-perk-title">CUMPLEAÑOS</h4>
-                <p class="cp-club-perk-desc">Una Burger Sencilla por la casa en la semana de tu cumple.</p>
-              </div>
-            </div>
-
-            <div class="cp-club-perk-row">
-              <div class="cp-club-perk-icon">
-                <svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12h-7v-6h-4v6z"/></svg>
-              </div>
-              <div>
-                <h4 class="cp-club-perk-title">SUBE DE NIVEL</h4>
-                <p class="cp-club-perk-desc">Cuatro niveles. Cada pared que levantas es un cuarto nuevo para Smiley.</p>
-              </div>
-            </div>
-
-            <a class="btn-unete-club" href="/club/">
-              ENTRA CON TU CELULAR &rarr;
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         PANEL 5: LAS CASAS (SEDES) & BANNER PARCHADO
-         ======================================================================== -->
-    <section class="las-casas-section" id="casas">
-      <div class="container">
-        <h2 class="section-title-giant">LAS CASAS</h2>
-        <div class="section-subtitle-sub">UNA CIUDAD, TODO EL ANTOJO.</div>
-
-        <div class="casas-grid casas-grid-single">
-          <!-- Sede Bucaramanga -->
-          <div class="casa-card">
-            <div class="casa-card-img-wrap">
-              <img src="assets/img/store_bucaramanga.jpg" alt="Sede Bucaramanga El Prado" loading="lazy">
-              <span class="casa-city-tag">BUCARAMANGA</span>
-            </div>
-            <div class="casa-card-body">
-              <div class="casa-detail-row">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                </svg>
-                <div>
-                  <strong>Cra 35 #37-46</strong><br>
-                  El Prado, San Gil plaza, Local 431.
-                </div>
-              </div>
-              <div class="casa-detail-row">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
-                </svg>
-                <div>
-                  <strong>Mar - Dom</strong><br>
-                  12:00 p.m. - 10:00 p.m.
-                </div>
-              </div>
-              <button class="casa-btn-llegar" data-store-map="bucaramanga">
-                CÓMO LLEGAR &rarr;
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Banner Rojo Parchado -->
-      <div class="banner-parchado">
-        <div class="container banner-parchado-inner">
-          <div class="banner-parchado-text">
-            VEN POR LAS BURGERS.<br>
-            QUÉDATE PORQUE ESTÁS PARCHADO.
-          </div>
-          <div class="banner-smiley-icon" title="Parchado">
-            <img src="assets/img/icon-smiley-cream.svg" alt=":)" width="40" height="40">
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         PANEL 6: CP WORLD (MÁS QUE BURGERS)
-         ======================================================================== -->
-    <section class="cp-world-section" id="cp-world">
-      <div class="container">
-        <div class="section-header-wrap">
-          <h2 class="section-title-giant">CP WORLD</h2>
-          <span class="section-subtitle-right">MÁS QUE BURGERS.</span>
-        </div>
-
-        <div class="cp-world-grid">
-          <!-- 1. Eventos -->
-          <div class="cp-world-card tile-cream" data-world-action="eventos">
-            <svg class="cp-world-card-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12.75 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM7.5 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM8.25 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM9.75 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM10.5 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM12 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM12.75 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM14.25 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM15 17.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM16.5 15.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM15 12.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM16.5 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z"/>
-              <path fill-rule="evenodd" d="M6.75 2.25A.75.75 0 0 1 7.5 3v1.5h9V3A.75.75 0 0 1 18 3v1.5h.75a3 3 0 0 1 3 3v11.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3H6V3a.75.75 0 0 1 .75-.75Zm13.5 9a1.5 1.5 0 0 0-1.5-1.5H5.25a1.5 1.5 0 0 0-1.5 1.5v7.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5v-7.5Z" clip-rule="evenodd"/>
-            </svg>
-            <span class="cp-world-card-title">EVENTOS</span>
-            <span class="cp-world-card-arrow">&rarr;</span>
-          </div>
-
-          <!-- 2. Burger Dealers -->
-          <div class="cp-world-card tile-black" data-world-action="burger-dealers">
-            <svg class="cp-world-card-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path fill-rule="evenodd" d="M8.25 6.75a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0ZM15.75 9.75a3 3 0 1 1 6 0 3 3 0 0 1-6 0ZM2.25 9.75a3 3 0 1 1 6 0 3 3 0 0 1-6 0ZM6.31 15.117A6.745 6.745 0 0 1 12 12a6.745 6.745 0 0 1 6.709 7.498.75.75 0 0 1-.372.568A12.696 12.696 0 0 1 12 21.75c-2.305 0-4.47-.612-6.337-1.684a.75.75 0 0 1-.372-.568 6.787 6.787 0 0 1 1.019-4.38Z" clip-rule="evenodd"/>
-              <path d="M5.082 14.254a8.287 8.287 0 0 0-1.308 5.135 9.687 9.687 0 0 1-1.764-.44l-.115-.04a.563.563 0 0 1-.373-.487l-.01-.121a3.75 3.75 0 0 1 3.57-4.047ZM20.226 19.389a8.287 8.287 0 0 0-1.308-5.135 3.75 3.75 0 0 1 3.57 4.047l-.01.121a.563.563 0 0 1-.373.486l-.115.04c-.567.2-1.156.349-1.764.441Z"/>
-            </svg>
-            <span class="cp-world-card-title">BURGER<br>DEALERS</span>
-            <span class="cp-world-card-arrow">&rarr;</span>
-          </div>
-
-          <!-- 3. Colab Jim Pluk -->
-          <div class="cp-world-card tile-red" data-world-action="jim-pluk">
-            <svg class="cp-world-card-icon cp-world-card-icon-wide" viewBox="349 402 55 30" fill="currentColor" aria-hidden="true">
-              <path fill-rule="nonzero" d="M 370.464844 414.515625 C 370.464844 413.824219 369.921875 413.285156 369.230469 413.285156 L 367.996094 413.285156 C 367.300781 413.285156 366.761719 413.839844 366.761719 414.515625 L 366.761719 419.746094 C 366.761719 420.421875 367.316406 420.976562 367.996094 420.976562 L 369.230469 420.976562 C 369.910156 420.976562 370.464844 420.421875 370.464844 419.746094 L 370.464844 418.894531 L 372.007812 418.894531 L 372.007812 419.746094 C 372.007812 421.269531 370.773438 422.535156 369.230469 422.535156 L 367.996094 422.535156 C 366.46875 422.535156 365.21875 421.269531 365.21875 419.746094 L 365.21875 414.515625 C 365.21875 412.976562 366.46875 411.742188 367.996094 411.742188 L 369.230469 411.742188 C 370.773438 411.742188 372.007812 412.976562 372.007812 414.515625 L 372.007812 415.367188 L 370.464844 415.367188 Z M 370.464844 414.515625 "/>
-              <path fill-rule="nonzero" d="M 374.566406 422.535156 L 374.566406 420.070312 L 379.8125 413.65625 L 379.8125 411.742188 L 381.355469 411.742188 L 381.355469 414.210938 L 376.109375 420.621094 L 376.109375 422.535156 Z M 374.566406 422.535156 "/>
-              <path fill-rule="nonzero" d="M 389.164062 414.519531 C 389.164062 413.824219 388.625 413.285156 387.929688 413.285156 L 385.460938 413.285156 L 385.460938 416.675781 L 387.929688 416.675781 C 388.625 416.675781 389.164062 416.136719 389.164062 415.445312 Z M 390.707031 414.519531 L 390.707031 415.445312 C 390.707031 416.984375 389.472656 418.21875 387.929688 418.21875 L 385.460938 418.21875 L 385.460938 422.535156 L 383.917969 422.535156 L 383.917969 411.742188 L 387.929688 411.742188 C 389.472656 411.742188 390.707031 412.976562 390.707031 414.519531 "/>
-              <path fill-rule="nonzero" d="M 377.167969 404.851562 C 370.378906 404.851562 364.003906 406.132812 359.222656 408.460938 C 354.613281 410.707031 352.074219 413.632812 352.074219 416.695312 C 352.074219 419.757812 354.609375 422.683594 359.222656 424.929688 C 364.003906 427.261719 370.375 428.546875 377.167969 428.546875 C 383.960938 428.546875 390.332031 427.261719 395.113281 424.933594 C 399.726562 422.6875 402.265625 419.761719 402.265625 416.699219 C 402.265625 413.636719 399.726562 410.710938 395.113281 408.464844 C 390.332031 406.132812 383.960938 404.851562 377.167969 404.851562 M 377.167969 430.039062 C 370.15625 430.039062 363.546875 428.699219 358.566406 426.273438 C 353.417969 423.761719 350.578125 420.359375 350.578125 416.695312 C 350.578125 413.03125 353.417969 409.628906 358.566406 407.121094 C 363.550781 404.691406 370.15625 403.355469 377.167969 403.355469 C 384.183594 403.355469 390.789062 404.695312 395.769531 407.121094 C 400.921875 409.632812 403.757812 413.035156 403.757812 416.699219 C 403.757812 420.363281 400.921875 423.765625 395.769531 426.273438 C 390.789062 428.703125 384.179688 430.039062 377.167969 430.039062 "/>
-            </svg>
-            <span class="cp-world-card-title">CP &times;<br>JIM PLUK</span>
-            <span class="cp-world-card-arrow">&rarr;</span>
-          </div>
-
-          <!-- 4. Merch -->
-          <div class="cp-world-card tile-teal" data-world-action="merch">
-            <svg class="cp-world-card-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path fill-rule="evenodd" d="M7.5 6v.75H5.513c-.96 0-1.764.724-1.865 1.679l-1.263 12A1.875 1.875 0 0 0 4.25 22.5h15.5a1.875 1.875 0 0 0 1.865-2.071l-1.263-12a1.875 1.875 0 0 0-1.865-1.679H16.5V6a4.5 4.5 0 1 0-9 0ZM12 3a3 3 0 0 0-3 3v.75h6V6a3 3 0 0 0-3-3Zm-3 8.25a3 3 0 1 0 6 0v-.75a.75.75 0 0 1 1.5 0v.75a4.5 4.5 0 1 1-9 0v-.75a.75.75 0 0 1 1.5 0v.75Z" clip-rule="evenodd"/>
-            </svg>
-            <span class="cp-world-card-title">MERCH</span>
-            <span class="cp-world-card-arrow">&rarr;</span>
-          </div>
-
-          <!-- 5. Objetos -->
-          <div class="cp-world-card tile-cream" data-world-action="objetos">
-            <svg class="cp-world-card-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12.378 1.602a.75.75 0 0 0-.756 0L3 6.632l9 5.25 9-5.25-8.622-5.03ZM21.75 7.93l-9 5.25v9l8.628-5.032a.75.75 0 0 0 .372-.648V7.93ZM11.25 22.18v-9l-9-5.25v8.57a.75.75 0 0 0 .372.648l8.628 5.033Z"/>
-            </svg>
-            <span class="cp-world-card-title">OBJETOS</span>
-            <span class="cp-world-card-arrow">&rarr;</span>
-          </div>
-
-          <!-- 6. Juegos (Arcade Retro) -->
-          <div class="cp-world-card tile-black" data-world-action="juegos">
-            <svg class="cp-world-card-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M11.25 5.337c0-.355-.186-.676-.401-.959a1.647 1.647 0 0 1-.349-1.003c0-1.036 1.007-1.875 2.25-1.875S15 2.34 15 3.375c0 .369-.128.713-.349 1.003-.215.283-.401.604-.401.959 0 .332.278.598.61.578 1.91-.114 3.79-.342 5.632-.676a.75.75 0 0 1 .878.645 49.17 49.17 0 0 1 .376 5.452.657.657 0 0 1-.66.664c-.354 0-.675-.186-.958-.401a1.647 1.647 0 0 0-1.003-.349c-1.035 0-1.875 1.007-1.875 2.25s.84 2.25 1.875 2.25c.369 0 .713-.128 1.003-.349.283-.215.604-.401.959-.401.31 0 .557.262.534.571a48.774 48.774 0 0 1-.595 4.845.75.75 0 0 1-.61.61c-1.82.317-3.673.533-5.555.642a.58.58 0 0 1-.611-.581c0-.355.186-.676.401-.959.221-.29.349-.634.349-1.003 0-1.035-1.007-1.875-2.25-1.875s-2.25.84-2.25 1.875c0 .369.128.713.349 1.003.215.283.401.604.401.959a.641.641 0 0 1-.658.643 49.118 49.118 0 0 1-4.708-.36.75.75 0 0 1-.645-.878c.293-1.614.504-3.257.629-4.924A.53.53 0 0 0 5.337 15c-.355 0-.676.186-.959.401-.29.221-.634.349-1.003.349-1.036 0-1.875-1.007-1.875-2.25s.84-2.25 1.875-2.25c.369 0 .713.128 1.003.349.283.215.604.401.959.401a.656.656 0 0 0 .659-.663 47.703 47.703 0 0 0-.31-4.82.75.75 0 0 1 .83-.832c1.343.155 2.703.254 4.077.294a.64.64 0 0 0 .657-.642Z"/>
-            </svg>
-            <span class="cp-world-card-title">JUEGOS</span>
-            <span class="cp-world-card-arrow">&rarr;</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         PANEL 7: EVENTOS
-         ======================================================================== -->
-    <section class="eventos-section" id="eventos">
-      <div class="container">
-        <div class="section-header-wrap">
-          <h2 class="section-title-giant">EVENTOS</h2>
-          <span class="section-subtitle-right">WHAT'S ON</span>
-        </div>
-
-        <div class="eventos-grid">
-          <!-- Foto Izquierda -->
-          <div class="eventos-media-wrap">
-            <img src="assets/img/mesa_combo_varios.jpg" alt="Mesa con burgers y sodas Cuatro Paredes" loading="lazy">
-          </div>
-
-          <!-- Lista de Eventos Derecha -->
-          <div class="eventos-list">
-            <div class="evento-item-row">
-              <div>
-                <h3 class="evento-title">BURGER DEALERS<span class="placeholder-tag">(PLACEHOLDER)</span></h3>
-                <div class="evento-datetime">Próxima fecha por confirmar</div>
-                <div class="evento-location">Bucaramanga</div>
-              </div>
-              <button class="evento-link-ver-mas" data-event-rsvp="event-1">
-                VER MÁS &rarr;
-              </button>
-            </div>
-
-            <div class="evento-item-row">
-              <div>
-                <h3 class="evento-title">JUEVES DE AJEDREZ<span class="placeholder-tag">(PLACEHOLDER)</span></h3>
-                <div class="evento-datetime">Todos los jueves &bull; 6:00 p.m.</div>
-                <div class="evento-location">Bucaramanga</div>
-              </div>
-              <button class="evento-link-ver-mas" data-event-rsvp="event-2">
-                VER MÁS &rarr;
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <a href="https://instagram.com" target="_blank" rel="noopener" class="btn-ver-todos-eventos">
-          SÍGUENOS EN INSTAGRAM PARA FECHAS &rarr;
-        </a>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         PANEL 8: GALERÍA
-         ======================================================================== -->
-    <section class="archivo-section" id="galeria">
-      <div class="container">
-        <div class="section-header-wrap">
-          <h2 class="section-title-giant">GALERÍA</h2>
-          <span class="section-subtitle-right">HECHO PARA EL ANTOJO.</span>
-        </div>
-      </div>
-
-      <!-- Carrusel "Cinta CP": rollo de película 35mm. Va fuera de
-           .container a propósito para sangrar a todo el ancho de la
-           sección (efecto cine), mientras el título arriba respeta el
-           margen normal. Los fotogramas se generan desde season-archive.js;
-           el avance/loop/drag es JS liviano (scroll nativo, sin librerías). -->
-      <div class="film-carousel" id="filmCarousel">
-        <button class="film-nav-btn film-nav-prev" id="filmPrevBtn" aria-label="Foto anterior">&larr;</button>
-
-        <div class="film-strip-track" id="filmStripTrack">
-          <!-- Renderizado dinámico desde season-archive.js -->
-        </div>
-
-        <button class="film-nav-btn film-nav-next" id="filmNextBtn" aria-label="Foto siguiente">&rarr;</button>
       </div>
     </section>
   </main>
 
-  <!-- ========================================================================
-       PANEL 12: FOOTER / CALL TO ACTION (¿HAMBRE?)
-       ======================================================================== -->
+  <!-- ======================== PIE ======================== -->
   <footer class="site-footer" id="contacto">
-    <div class="footer-bg-wrap">
-      <img src="assets/img/mesa_combo_varios.jpg" alt="Mesa Cuatro Paredes" loading="lazy">
-    </div>
-
-    <div class="container footer-content">
-      <div class="footer-main-row">
-        <!-- Bloque Izquierdo ¿HAMBRE? -->
-        <div class="footer-hambre-block">
-          <h2>&iquest;HAMBRE?</h2>
-          <a href="#pedir" class="btn-footer-pedir">PEDIR AHORA &rarr;</a>
-          <img src="assets/img/cuatroparedes_illustration.svg" alt="Cuatro Paredes" class="footer-illustration">
-        </div>
-
-        <!-- Bloque Derecho: Información y Redes -->
-        <div class="footer-links-block">
-          <h3 class="footer-brand-title">CUATRO PAREDES</h3>
-          <div class="footer-cities">
-            Bucaramanga &bull; El Prado
-          </div>
-
-          <div class="footer-social-links">
-            <a href="https://api.whatsapp.com/send?phone=573178705555" target="_blank" rel="noopener" class="footer-social-link">
-              <svg width="18" height="18" viewBox="205 325 191 192" fill="currentColor"><path fill-rule="nonzero" d="M 340.722656 438.273438 C 338.539062 437.183594 327.804688 431.902344 325.804688 431.175781 C 323.800781 430.445312 322.347656 430.082031 320.890625 432.265625 C 319.433594 434.453125 315.25 439.367188 313.976562 440.824219 C 312.703125 442.28125 311.429688 442.460938 309.246094 441.371094 C 307.0625 440.277344 300.027344 437.972656 291.6875 430.539062 C 285.199219 424.75 280.816406 417.601562 279.542969 415.417969 C 278.269531 413.230469 279.410156 412.050781 280.5 410.964844 C 281.484375 409.988281 282.683594 408.414062 283.777344 407.140625 C 284.867188 405.867188 285.230469 404.953125 285.960938 403.5 C 286.6875 402.042969 286.324219 400.765625 285.777344 399.675781 C 285.230469 398.582031 280.867188 387.839844 279.046875 383.46875 C 277.273438 379.214844 275.472656 379.789062 274.132812 379.722656 C 272.859375 379.660156 271.40625 379.644531 269.949219 379.644531 C 268.496094 379.644531 266.128906 380.191406 264.128906 382.375 C 262.125 384.5625 256.484375 389.84375 256.484375 400.585938 C 256.484375 411.328125 264.308594 421.707031 265.402344 423.164062 C 266.492188 424.621094 280.796875 446.664062 302.695312 456.117188 C 307.90625 458.367188 311.972656 459.710938 315.144531 460.714844 C 320.375 462.378906 325.132812 462.144531 328.894531 461.582031 C 333.089844 460.953125 341.8125 456.300781 343.632812 451.203125 C 345.449219 446.105469 345.449219 441.734375 344.90625 440.824219 C 344.359375 439.914062 342.902344 439.367188 340.722656 438.273438 M 300.886719 492.648438 L 300.855469 492.648438 C 287.824219 492.644531 275.042969 489.144531 263.890625 482.53125 L 261.238281 480.957031 L 233.753906 488.164062 L 241.089844 461.375 L 239.363281 458.628906 C 232.09375 447.066406 228.253906 433.707031 228.257812 419.988281 C 228.273438 379.960938 260.855469 347.390625 300.914062 347.390625 C 320.308594 347.402344 338.546875 354.960938 352.257812 368.683594 C 365.96875 382.40625 373.515625 400.648438 373.507812 420.046875 C 373.492188 460.082031 340.914062 492.648438 300.886719 492.648438 M 362.695312 358.257812 C 346.195312 341.746094 324.257812 332.648438 300.882812 332.640625 C 252.722656 332.640625 213.527344 371.820312 213.507812 419.984375 C 213.5 435.378906 217.523438 450.40625 225.171875 463.652344 L 212.773438 508.914062 L 259.09375 496.769531 C 271.855469 503.726562 286.226562 507.394531 300.847656 507.402344 L 300.886719 507.402344 C 300.886719 507.402344 300.882812 507.402344 300.886719 507.402344 C 349.042969 507.402344 388.242188 468.214844 388.261719 420.054688 C 388.269531 396.714844 379.191406 374.765625 362.695312 358.257812 "/></svg>
-              <span>WhatsApp</span>
-            </a>
-
-            <a href="https://instagram.com" target="_blank" rel="noopener" class="footer-social-link">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-              <span>Instagram</span>
-            </a>
-
-            <button onclick="openModal('pqrsModal')" class="footer-social-link">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/></svg>
-              <span>PQRS</span>
-            </button>
-          </div>
-        </div>
+    <div class="container footer-row">
+      <div>
+        <p class="tall footer-brand"><span class="tall-ln"><span>CUATRO PAREDES.</span></span></p>
+        <p class="footer-city">Bucaramanga, Colombia.</p>
       </div>
-
-      <!-- Barra Inferior Legal -->
-      <div class="footer-bottom-bar">
-        <div class="footer-copyright-row">
-          <img src="assets/img/icon-cp-stamp.svg" alt="C/P" class="footer-cp-stamp">
-          <span>&copy; 2026 Cuatro Paredes. Todos los derechos reservados.</span>
-        </div>
-        <div class="footer-legal-links">
-          <a href="#" onclick="openModal('terminosModal'); return false;">Términos y condiciones</a>
-          <span>&bull;</span>
-          <a href="#" onclick="openModal('privacidadModal'); return false;">Política de privacidad</a>
-        </div>
+      <nav class="footer-links" aria-label="Canales">
+        <a href="https://api.whatsapp.com/send?phone=573178705555" target="_blank" rel="noopener">WHATSAPP</a>
+        <a href="https://www.rappi.com.co/restaurantes/900188896-cuatro-paredes" target="_blank" rel="noopener">RAPPI</a>
+        <a href="https://www.instagram.com/cuatroparedes_burgers/" target="_blank" rel="noopener">INSTAGRAM</a>
+        <button type="button" data-modal-open="pqrsModal">PQRS</button>
+      </nav>
+      <button type="button" class="btn btn-white" data-order-open><span data-order-label>HACER PEDIDO</span></button>
+    </div>
+    <div class="footer-legal">
+      <div class="container footer-legal-row">
+        <span>&copy; 2026 Cuatro Paredes</span>
+        <button type="button" data-modal-open="terminosModal">Términos y condiciones</button>
+        <button type="button" data-modal-open="privacidadModal">Política de privacidad</button>
+        <button type="button" id="motionToggle"></button>
       </div>
     </div>
   </footer>
 
-  <!-- ========================================================================
-       DRAWER DESPLEGABLE DEL CARRITO DE COMPRAS
-       ======================================================================== -->
+  <!-- Barra fija del celular -->
+  <div class="mobile-bar">
+    <a href="#menu">MENÚ</a>
+    <button type="button" class="btn-red" data-order-open><span data-order-label data-short>PEDIR</span></button>
+  </div>
+
+  <!-- ======================== PRODUCTO: opciones, extras y cantidad ======================== -->
+  <div class="cp-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productName">
+    <div class="cp-modal-content product-sheet">
+      <button type="button" class="modal-close-trigger" aria-label="Cerrar">&times;</button>
+      <form id="productForm"></form>
+    </div>
+  </div>
+
+  <!-- ======================== PEDIDO ======================== -->
   <div class="cart-drawer-backdrop" id="cartBackdrop"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Carrito de compras">
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Tu pedido">
     <div class="cart-drawer-header">
-      <h3 class="cart-drawer-title">TU PEDIDO</h3>
-      <button class="cart-close-btn" id="cartCloseBtn">&times;</button>
+      <h2 class="cart-drawer-title">TU PEDIDO</h2>
+      <button type="button" class="cart-close-btn" id="cartCloseBtn" aria-label="Cerrar pedido">&times;</button>
     </div>
 
     <div class="cart-drawer-body">
       <div id="emptyCartState" class="cart-empty-msg">
-        <h4>TU BANDEJA ESTÁ VACÍA</h4>
-        <p>Selecciona una burger, soda o antojito para comenzar.</p>
+        <p>Todavía no has elegido nada.</p>
+        <a href="#menu" class="btn btn-black" id="emptyCartMenu">VER MENÚ</a>
       </div>
+
       <div id="cartItemsList"></div>
+
+      <div id="cartFormBlock" class="cart-form" hidden>
+        <div class="cart-mode" role="group" aria-label="¿Cómo lo quieres?">
+          <button type="button" data-order-mode="DOMICILIO">DOMICILIO</button>
+          <button type="button" data-order-mode="RECOGER">RECOGER</button>
+        </div>
+        <label>Nombre <input type="text" id="checkoutCustomerName" class="cart-input" autocomplete="name"></label>
+        <label>Celular <input type="tel" id="checkoutCustomerPhone" class="cart-input" autocomplete="tel" inputmode="tel"></label>
+        <label id="addressField">Dirección en Bucaramanga <input type="text" id="checkoutCustomerAddress" class="cart-input" autocomplete="street-address"></label>
+        <label>¿Algún cambio? <input type="text" id="checkoutCustomerNotes" class="cart-input" placeholder="Ej. sin cebolla"></label>
+      </div>
     </div>
 
     <div class="cart-drawer-footer" id="cartSummaryBlock" style="display: none;">
-      <div class="cart-summary-line">
-        <span>Subtotal:</span>
-        <span id="cartSubtotal">$0</span>
-      </div>
-      <div class="cart-summary-line">
-        <span>Domicilio:</span>
-        <span id="cartDeliveryFee">$5.000</span>
-      </div>
-      <div class="cart-summary-line total">
-        <span>TOTAL:</span>
-        <span id="cartTotal" class="text-red">$0</span>
-      </div>
+      <div class="cart-summary-line"><span>Subtotal</span><span id="cartSubtotal">$0</span></div>
+      <div class="cart-summary-line" id="cartDeliveryLine"><span>Domicilio</span><span id="cartDeliveryFee">$5.000</span></div>
+      <div class="cart-summary-line total"><span>TOTAL</span><span id="cartTotal">$0</span></div>
 
-      <div class="cart-checkout-inputs">
-        <input type="text" id="checkoutCustomerName" class="cart-input" placeholder="Tu Nombre completo" required>
-        <input type="tel" id="checkoutCustomerPhone" class="cart-input" placeholder="Teléfono de contacto" required>
-        <input type="text" id="checkoutCustomerAddress" class="cart-input" placeholder="Dirección exacta de entrega en Bucaramanga">
-        <input type="text" id="checkoutCustomerNotes" class="cart-input" placeholder="¿Algún cambio? (ej. Sin cebolla, extra salsa...)">
-      </div>
-
-      <button class="btn-chat-order" id="chatOrderBtn">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.804 21.644A6.707 6.707 0 0 0 6 21.75a6.721 6.721 0 0 0 3.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 0 1-.814 1.686.75.75 0 0 0 .44 1.223ZM8.25 10.875a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25ZM10.875 12a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Zm4.875-1.125a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25Z" clip-rule="evenodd"/></svg>
+      <button type="button" class="btn btn-red btn-chat-order" id="chatOrderBtn">
         <span class="btn-chat-order-label">ENVIAR PEDIDO POR CHAT</span>
       </button>
       <p class="cart-order-status" id="chatOrderStatus" role="status" aria-live="polite" hidden></p>
-      <a class="cart-whatsapp-fallback" id="chatFallbackBtn" href="#" target="_blank" rel="noopener" hidden>ENVIAR POR WHATSAPP</a>
+      <a class="btn btn-black cart-whatsapp-fallback" id="chatFallbackBtn" href="#" target="_blank" rel="noopener" hidden>ENVIAR POR WHATSAPP</a>
     </div>
   </aside>
 
-  <!-- ========================================================================
-       MODALES DEL SISTEMA (Mapas, Lookbooks, Club, Arcade, Lightbox)
-       ======================================================================== -->
-  <!-- Modal Ubicación / Mapa -->
-  <div class="cp-modal" id="storeMapModal">
+  <!-- ======================== MODALES ======================== -->
+  <div class="cp-modal" id="storeMapModal" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
     <div class="cp-modal-content">
-      <button class="modal-close-trigger">&times;</button>
-      <h3 class="font-display" id="mapModalTitle" style="font-size: 2rem; color: var(--cp-red); margin-bottom: 12px;">SEDE</h3>
-      <p id="mapModalAddress" style="margin-bottom: 8px; font-weight: 600;"></p>
-      <p id="mapModalHours" style="margin-bottom: 20px; color: var(--cp-muted);"></p>
+      <button type="button" class="modal-close-trigger" aria-label="Cerrar">&times;</button>
+      <h2 class="modal-title" id="mapTitle">CÓMO LLEGAR</h2>
+      <p>Cra 35 #37-46, El Prado, Bucaramanga.</p>
       <div class="store-map-wrap">
         <div id="storeMap"></div>
-        <div id="storeMapFallback" class="store-map-fallback">
-          <span>📍 CARGANDO MAPA&hellip;</span>
-        </div>
+        <div id="storeMapFallback" class="store-map-fallback"><span>Cargando mapa&hellip;</span></div>
       </div>
-      <a href="#" id="mapModalExternalLink" target="_blank" class="btn-pedir-header" style="display:inline-block;">ABRIR EN GOOGLE MAPS &rarr;</a>
+      <a href="https://maps.google.com/?q=Cra+35+37-46+Bucaramanga" target="_blank" rel="noopener" class="btn btn-black">ABRIR EN GOOGLE MAPS</a>
     </div>
   </div>
 
-  <!-- Modal Colab CP x Jim Pluk -->
-  <div class="cp-modal" id="colabPlukModal">
-    <div class="cp-modal-content">
-      <button class="modal-close-trigger">&times;</button>
-      <h3 class="font-display" style="font-size: 2rem; color: var(--cp-red);">CP &times; JIM PLUK<span class="placeholder-tag">(PLACEHOLDER)</span></h3>
-      <img src="assets/img/icon-cp-stamp.svg" alt="" style="width: 90px; margin: 16px 0;">
-      <p style="color:var(--cp-muted);">Gorras trucker bordadas y empaques intervenidos con las icónicas criaturas ilustradas por el artista santandereano Jim Pluk.</p>
-    </div>
-  </div>
-
-  <!-- Modal Burger Dealers -->
-  <div class="cp-modal" id="dealersModal">
-    <div class="cp-modal-content">
-      <button class="modal-close-trigger">&times;</button>
-      <h3 class="font-display" style="font-size: 2.2rem; color: var(--cp-red); margin-bottom: 12px;">BURGER DEALERS<span class="placeholder-tag">(PLACEHOLDER)</span></h3>
-      <img src="assets/img/icon-smiley-wink.svg" alt="" style="width: 60px; margin-bottom: 16px;">
-      <p style="color: var(--cp-text); line-height: 1.5;">
-        El movimiento underground de Cuatro Paredes. Noches secretas de pop-up gastronómico, DJ sets en vinilo, recetas experimentales no disponibles en el menú habitual y comunidad de amantes del smash.
-      </p>
-    </div>
-  </div>
-
-  <!-- Modal Merch Oficial -->
-  <div class="cp-modal" id="merchModal">
-    <div class="cp-modal-content">
-      <button class="modal-close-trigger">&times;</button>
-      <h3 class="font-display" style="font-size: 2.2rem; color: var(--cp-red); margin-bottom: 12px;">MERCH CUATRO PAREDES<span class="placeholder-tag">(PLACEHOLDER)</span></h3>
-      <img src="assets/img/icon-cp-stamp.svg" alt="" style="width: 90px; margin-bottom: 16px;">
-      <p style="margin-bottom: 16px;">Gorras 'Dad Hat' bordadas, vasos térmicos de acero inoxidable y bandejas metálicas con el sello oficial.</p>
-      <button class="btn-pedir-header" onclick="cpCart.addItem({id:'merch-cap', name:'GORRA CP CLASSIC WHITE', price:65000, image:'assets/img/icon-cp-stamp.svg'}); closeModal('merchModal'); cpCart.openCart();">AGREGAR GORRA AL PEDIDO ($65.000) &rarr;</button>
-    </div>
-  </div>
-
-  <!-- Modal Objetos y Stickers -->
-  <div class="cp-modal" id="objetosModal">
-    <div class="cp-modal-content">
-      <button class="modal-close-trigger">&times;</button>
-      <h3 class="font-display" style="font-size: 2.2rem; color: var(--cp-red); margin-bottom: 12px;">OBJETOS & STICKERS<span class="placeholder-tag">(PLACEHOLDER)</span></h3>
-      <img src="assets/img/icon-smiley.svg" alt="" style="width: 60px; margin-bottom: 16px;">
-      <p>Sticker packs vinílicos resistentes al agua, llaveros abrebotellas de bronce y pins metálicos coleccionables para cada temporada.</p>
-    </div>
-  </div>
-
-  <!-- Modal Retro Arcade: CP BURGER STACK -->
-  <div class="cp-modal" id="arcadeModal">
+  <div class="cp-modal" id="arcadeModal" role="dialog" aria-modal="true" aria-labelledby="arcadeTitle">
     <div class="cp-modal-content cp-modal-content--game">
-      <button class="modal-close-trigger">&times;</button>
-      <h3 class="font-display game-title">CP BURGER BREAKER</h3>
+      <button type="button" class="modal-close-trigger" aria-label="Cerrar">&times;</button>
+      <h2 class="game-title" id="arcadeTitle">CP BURGER BREAKER</h2>
 
       <div class="game-shell" id="gameShell">
         <div class="game-hud-top">
@@ -787,73 +311,43 @@
         </div>
       </div>
 
-      <button class="btn-pedir-header game-primary-btn" id="startArcadeBtn">COMENZAR JUEGO</button>
+      <button type="button" class="btn btn-red game-primary-btn" id="startArcadeBtn">COMENZAR JUEGO</button>
       <p class="game-hint">Mouse, flechas o el dedo mueven la bandeja &bull; Espacio o toca para lanzar</p>
     </div>
   </div>
 
-  <!-- Modal RSVP Eventos -->
-  <div class="cp-modal" id="eventModal">
+  <div class="cp-modal" id="pqrsModal" role="dialog" aria-modal="true" aria-labelledby="pqrsTitle">
     <div class="cp-modal-content">
-      <button class="modal-close-trigger">&times;</button>
-      <h3 class="font-display" id="eventRsvpTitle" style="font-size: 2.2rem; color: var(--cp-red); margin-bottom: 6px;">EVENTO</h3>
-      <p id="eventRsvpInfo" style="color: var(--cp-muted); margin-bottom: 16px; font-size: 0.95rem; font-weight:600;"></p>
-      <p style="margin-bottom: 20px; font-size: 0.95rem; line-height: 1.5;">Ingreso por orden de llegada con aforo controlado. Registra tu asistencia para recibir tu sticker oficial y bebida de cortesía.</p>
-      <form onsubmit="event.preventDefault(); cpCart.showToast('¡Asistencia confirmada! Nos vemos en Cuatro Paredes.'); closeModal('eventModal');">
-        <input type="text" class="cart-input" placeholder="Tu Nombre" required style="margin-bottom: 12px;">
-        <input type="tel" class="cart-input" placeholder="WhatsApp" required style="margin-bottom: 20px;">
-        <button type="submit" class="btn-pedir-header" style="width: 100%;">CONFIRMAR MI CUPO &rarr;</button>
+      <button type="button" class="modal-close-trigger" aria-label="Cerrar">&times;</button>
+      <h2 class="modal-title" id="pqrsTitle">PETICIONES, QUEJAS Y RECLAMOS</h2>
+      <p>Se abre WhatsApp con tu mensaje listo para enviar.</p>
+      <form class="cart-form" id="pqrsForm">
+        <label>Nombre <input type="text" name="nombre" class="cart-input" autocomplete="name" required></label>
+        <label>Tipo <select name="tipo" class="cart-input"><option>Petición</option><option>Queja</option><option>Reclamo</option><option>Sugerencia</option></select></label>
+        <label>Mensaje <textarea name="mensaje" class="cart-input" rows="4" required></textarea></label>
+        <button type="submit" class="btn btn-black">ENVIAR POR WHATSAPP</button>
       </form>
     </div>
   </div>
 
-  <!-- Modal PQRS -->
-  <div class="cp-modal" id="pqrsModal">
+  <div class="cp-modal" id="terminosModal" role="dialog" aria-modal="true" aria-labelledby="terminosTitle">
     <div class="cp-modal-content">
-      <button class="modal-close-trigger">&times;</button>
-      <h3 class="font-display" style="font-size: 2rem; color: var(--cp-red); margin-bottom: 8px;">PETICIONES, QUEJAS Y RECLAMOS</h3>
-      <p style="color: var(--cp-muted); font-size: 0.9rem; margin-bottom: 16px;">Nos importa que tu experiencia siempre sea de 10. Escríbenos directamente:</p>
-      <form onsubmit="event.preventDefault(); cpCart.showToast('Mensaje recibido. El equipo de Cuatro Paredes te contactará.'); closeModal('pqrsModal');">
-        <input type="text" class="cart-input" placeholder="Tu Nombre" required style="margin-bottom: 12px;">
-        <input type="email" class="cart-input" placeholder="Correo de contacto" required style="margin-bottom: 12px;">
-        <textarea class="cart-input" placeholder="Cuéntanos tu inquietud o sugerencia..." required style="margin-bottom: 16px; height: 100px;"></textarea>
-        <button type="submit" class="btn-pedir-header" style="width: 100%;">ENVIAR PQRS &rarr;</button>
-      </form>
+      <button type="button" class="modal-close-trigger" aria-label="Cerrar">&times;</button>
+      <h2 class="modal-title" id="terminosTitle">TÉRMINOS Y CONDICIONES</h2>
+      <p>Los precios publicados en este sitio web están expresados en pesos colombianos (COP) e incluyen los impuestos de ley aplicables. El tiempo de entrega puede variar según la demanda y condiciones climáticas en Bucaramanga. Las ediciones de temporada están sujetas a disponibilidad de existencias diarias.</p>
     </div>
   </div>
 
-  <!-- Modal Términos y Condiciones -->
-  <div class="cp-modal" id="terminosModal">
+  <div class="cp-modal" id="privacidadModal" role="dialog" aria-modal="true" aria-labelledby="privacidadTitle">
     <div class="cp-modal-content">
-      <button class="modal-close-trigger">&times;</button>
-      <h3 class="font-display" style="font-size: 2rem; color: var(--cp-red); margin-bottom: 12px;">TÉRMINOS Y CONDICIONES</h3>
-      <p style="font-size: 0.9rem; color: var(--cp-muted); line-height: 1.6;">
-        Los precios publicados en este sitio web están expresados en pesos colombianos (COP) e incluyen los impuestos de ley aplicables. El tiempo de entrega puede variar según la demanda y condiciones climáticas en Bucaramanga. Las ediciones de temporada están sujetas a disponibilidad de existencias diarias.
-      </p>
+      <button type="button" class="modal-close-trigger" aria-label="Cerrar">&times;</button>
+      <h2 class="modal-title" id="privacidadTitle">POLÍTICA DE PRIVACIDAD</h2>
+      <p>En Cuatro Paredes tratamos tus datos de contacto con absoluta reserva conforme a la Ley 1581 de 2012 de Protección de Datos Personales en Colombia. Tu número de teléfono y dirección solo se emplean para la gestión y despacho oportuno de tus pedidos.</p>
     </div>
   </div>
 
-  <!-- Modal Política de Privacidad -->
-  <div class="cp-modal" id="privacidadModal">
-    <div class="cp-modal-content">
-      <button class="modal-close-trigger">&times;</button>
-      <h3 class="font-display" style="font-size: 2rem; color: var(--cp-red); margin-bottom: 12px;">POLÍTICA DE PRIVACIDAD</h3>
-      <p style="font-size: 0.9rem; color: var(--cp-muted); line-height: 1.6;">
-        En Cuatro Paredes tratamos tus datos de contacto con absoluta reserva conforme a la Ley 1581 de 2012 de Protección de Datos Personales en Colombia. Tu número de teléfono y dirección solo se emplean para la gestión y despacho oportuno de tus pedidos.
-      </p>
-    </div>
-  </div>
-
-  <!-- Lightbox Modal para Galería de Fotos -->
-  <div class="lightbox-modal" id="lightboxModal" onclick="closeLightbox()">
-    <img id="lightboxImg" src="" alt="Fotografía ampliada">
-    <div class="lightbox-caption" id="lightboxCaption"></div>
-  </div>
-
-  <!-- Scripts JavaScript -->
   <script src="js/menu-data.js"></script>
   <script src="js/cart.js"></script>
-  <script src="js/season-archive.js"></script>
   <script src="js/chat/chat-config.js"></script>
   <script src="js/chat/chat-context.js"></script>
   <script src="js/chat/chat-customer.js"></script>
@@ -862,9 +356,17 @@
   <script src="js/chat/chat.js"></script>
   <script src="js/app.js"></script>
   <script src="js/store-map.js"></script>
+  <script src="js/muro.js"></script>
+  <script src="js/motion.js"></script>
 
-  <!-- CP Burger Breaker (juego de Panel CP World > Juegos). Se carga solo
-       bajo demanda, la primera vez que se abre el modal del arcade. -->
+  <!-- Tres versiones del mismo trazo: al alternarlas, el afiche tiembla como dibujo a mano -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="boil-a"><feTurbulence type="turbulence" baseFrequency="0.018" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+    <filter id="boil-b"><feTurbulence type="turbulence" baseFrequency="0.018" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+    <filter id="boil-c"><feTurbulence type="turbulence" baseFrequency="0.018" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+  </svg>
+
+  <!-- CP Burger Breaker: se carga solo la primera vez que se abre -->
   <script>
     window.CP_GAME_SCRIPTS = [
       'js/game/levels.js',

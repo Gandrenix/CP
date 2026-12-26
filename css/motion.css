@@ -1,0 +1,187 @@
+/* ==========================================================================
+   CUATRO PAREDES - MOVIMIENTO
+   Idea única: la web es un impreso que cobra vida, y todo se arma con cuatro
+   paredes (la caja que abre, el marco que se dibuja, el papel que envuelve).
+   Todo cuelga de html.motion. Esa clase la pone el script del <head>: sigue la
+   preferencia del sistema, salvo que la persona la cambie en el pie de página.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Carga: el logo del local (CUATRO PAREDES alrededor de un cuadrado) es una
+   caja. Se cierra, adentro se arma la burger y las paredes se abren.
+   -------------------------------------------------------------------------- */
+#intro { display: none; }
+html.intro { overflow: hidden; }
+html.intro #intro {
+  position: fixed; inset: 0; z-index: 10000; display: block; overflow: hidden;
+  perspective: 1300px; cursor: pointer; contain: strict;
+  animation: intro-bail 0s 6s forwards;   /* si algo falla, la página nunca queda tapada */
+}
+@keyframes intro-bail { to { visibility: hidden; } }
+/* --q es el lado del cuadrado del logo; las paredes salen de sus esquinas */
+#intro { --q: min(53vw, 46vh, 400px); --x0: calc(50% - var(--q) / 2 + 2px); --x1: calc(50% + var(--q) / 2 - 2px); }
+.intro-cover { position: absolute; inset: 0; background: var(--cp-cream); }
+
+.wall { position: absolute; inset: 0; backface-visibility: hidden; will-change: transform; }
+.wall-t { background: var(--cp-red); color: var(--cp-cream); clip-path: polygon(0 0, 100% 0, var(--x1) var(--x0), var(--x0) var(--x0)); transform-origin: 50% 0; }
+.wall-b { background: var(--cp-red); color: var(--cp-cream); clip-path: polygon(0 100%, 100% 100%, var(--x1) var(--x1), var(--x0) var(--x1)); transform-origin: 50% 100%; }
+.wall-l { background: var(--cp-blue); color: var(--cp-red); clip-path: polygon(0 0, var(--x0) var(--x0), var(--x0) var(--x1), 0 100%); transform-origin: 0 50%; }
+.wall-r { background: var(--cp-blue); color: var(--cp-red); clip-path: polygon(100% 0, var(--x1) var(--x0), var(--x1) var(--x1), 100% 100%); transform-origin: 100% 50%; }
+
+/* El cuadrado del logo, con las palabras alrededor */
+.intro-room {
+  position: absolute; left: 50%; top: 50%; width: var(--q); height: var(--q);
+  margin: calc(var(--q) / -2) 0 0 calc(var(--q) / -2);
+  background: var(--cp-cream);
+}
+.intro-room b {
+  position: absolute; left: 0; top: 0; width: 100%; text-align: center;
+  font-size: calc(var(--q) * 0.17); line-height: 1; letter-spacing: 0.06em; color: var(--cp-cream);
+  transform-origin: 50% calc(var(--q) / 2);
+  transform: rotate(var(--r)) translateY(-1em) scaleY(1.45);
+}
+.intro-room b:nth-of-type(even) { color: var(--cp-red); }
+
+.capas { position: absolute; left: 11%; right: 11%; top: 6%; aspect-ratio: 560 / 519; transform-origin: 50% 100%; }
+.capas i {
+  position: absolute; left: 0; width: 100%; top: calc(var(--t) / 519 * 100%); height: calc(var(--h) / 519 * 100%);
+  background: url('../assets/img/capas_burger.webp') 0 calc(var(--o) / (829 - var(--h)) * 100%) / 100% auto no-repeat;
+  opacity: 0;
+}
+.intro-word {
+  position: absolute; left: 0; right: 0; bottom: 5%; text-align: center; color: var(--cp-red);
+  font-weight: 700; font-size: calc(var(--q) * 0.105); line-height: 1; transform: scaleY(1.35); transform-origin: 50% 100%;
+}
+.intro-skip { position: absolute; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--cp-cream); }
+
+html.motion.intro .hero-title .tall-ln > span { animation-play-state: paused !important; }
+
+/* ------------------------------------------------------------------------
+   2. Titular: cada letra es carne en la plancha. El cursor (o un toque) la
+   aplasta y rebota.
+   ------------------------------------------------------------------------ */
+.motion .smash i { display: inline-block; font-style: normal; transform-origin: 50% 100%; transform: scale(calc(1 + var(--k, 0) * 0.16), calc(1 - var(--k, 0) * 0.62)); transition: transform 0.55s cubic-bezier(0.2, 1.9, 0.35, 1); }
+.motion .smash.is-hot i { transition: transform 0.16s ease-out; }
+
+/* ------------------------------------------------------------------------
+   3. Marcos: las cuatro paredes se levantan una tras otra.
+   ------------------------------------------------------------------------ */
+.motion .walls { position: relative; }
+.motion .walls::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    linear-gradient(var(--wall, var(--cp-red)) 0 0) 0 0 / 0 4px,
+    linear-gradient(var(--wall, var(--cp-red)) 0 0) 100% 0 / 4px 0,
+    linear-gradient(var(--wall, var(--cp-red)) 0 0) 100% 100% / 0 4px,
+    linear-gradient(var(--wall, var(--cp-red)) 0 0) 0 100% / 4px 0;
+  background-repeat: no-repeat;
+}
+.motion .walls.is-in::after { animation: four-walls 0.95s calc(var(--i, 0) * 90ms) both; }
+@keyframes four-walls {
+  0% { background-size: 0 4px, 4px 0, 0 4px, 4px 0; animation-timing-function: ease-in; }
+  18% { background-size: 100% 4px, 4px 0, 0 4px, 4px 0; }
+  36% { background-size: 100% 4px, 4px 100%, 0 4px, 4px 0; }
+  54% { background-size: 100% 4px, 4px 100%, 100% 4px, 4px 0; }
+  72% { background-size: 100% 4px, 4px 100%, 100% 4px, 4px 100%; opacity: 1; }
+  100% { background-size: 100% 4px, 4px 100%, 100% 4px, 4px 100%; opacity: 0; }
+}
+
+/* ------------------------------------------------------------------------
+   4. Fotos: se imprimen a dos tintas, como un afiche. Pasada azul, pasada
+   roja un poco corrida y registro final a todo color.
+   ------------------------------------------------------------------------ */
+.motion .print { overflow: hidden; background-color: var(--cp-cream); }
+.motion .print:not(.is-in) img { opacity: 0; }
+.motion .print::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: screen; opacity: 0; }
+.motion .print.is-in img { animation: print-img 0.9s calc(var(--i, 0) * 90ms) both; }
+.motion .print.is-in::before { animation: print-ink 0.9s calc(var(--i, 0) * 90ms) both; }
+@keyframes print-img {
+  0% { clip-path: inset(0 100% 0 0); filter: grayscale(1) contrast(1.5); transform: translate(-6px, 3px); }
+  34% { clip-path: inset(0 0 0 0); filter: grayscale(1) contrast(1.5); transform: translate(-6px, 3px); }
+  35% { clip-path: inset(0 0 0 0); filter: grayscale(1) contrast(1.9); transform: translate(7px, -4px); }
+  69% { clip-path: inset(0 0 0 0); filter: grayscale(1) contrast(1.9); transform: translate(2px, -1px); }
+  70%, 100% { clip-path: inset(0 0 0 0); filter: none; transform: none; }
+}
+@keyframes print-ink {
+  0%, 34% { opacity: 1; background: #3E8C99; }
+  35%, 69% { opacity: 1; background: var(--cp-red); }
+  70%, 100% { opacity: 0; background: var(--cp-red); }
+}
+
+/* ------------------------------------------------------------------------
+   5. Afiche de CP World: dibujo a mano que tiembla al entrar y al tocarlo.
+   ------------------------------------------------------------------------ */
+.motion .world-art img { cursor: pointer; }
+.motion .world-art.is-boiling img { animation: boil 0.42s steps(1) 4; }
+@keyframes boil { 0% { filter: url(#boil-a); } 33% { filter: url(#boil-b); } 66% { filter: url(#boil-c); } }
+.motion .world-art:not(.is-in) img { opacity: 0; transform: rotate(-3deg) scale(1.06); }
+.motion .world-art img { transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.05s; }
+@media (hover: hover) { .motion .world-art:hover img { transform: rotate(-1deg); } }
+
+.motion .world-list:not([hidden]) li { animation: slot 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; transform-origin: 0 0; }
+.motion .world-list li:nth-child(2) { animation-delay: 60ms; }
+.motion .world-list li:nth-child(3) { animation-delay: 120ms; }
+.motion .world-list li:nth-child(4) { animation-delay: 180ms; }
+.motion .world-list li:nth-child(5) { animation-delay: 240ms; }
+.motion .price-row { animation: slot 0.28s calc(var(--i, 0) * 35ms) cubic-bezier(0.2, 0.9, 0.3, 1) backwards; transform-origin: 0 0; }
+@keyframes slot { from { transform: scaleY(0); } }
+
+/* ------------------------------------------------------------------------
+   6. Las Casas: la noche apagada y los reflectores que prenden uno a uno.
+   ------------------------------------------------------------------------ */
+.motion .casas-photo > img { transition: filter 0.5s; }
+.motion .casas-photo.is-off > img { filter: brightness(0.16) saturate(0.6); }
+.motion .casas-photo .foco {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; min-height: 0; opacity: 0;
+  -webkit-mask-image: radial-gradient(circle var(--d) at var(--x) var(--y), #000 25%, transparent);
+  mask-image: radial-gradient(circle var(--d) at var(--x) var(--y), #000 25%, transparent);
+  animation: foco 0.34s var(--w) steps(1) both;
+}
+@keyframes foco { 0% { opacity: 0; } 15% { opacity: 1; } 30% { opacity: 0.2; } 50% { opacity: 0.9; } 65% { opacity: 0.4; } 80%, 100% { opacity: 1; } }
+
+.motion .estado[data-abierto="1"]::before { animation: estado 1.6s steps(1) infinite; }
+@keyframes estado { 50% { opacity: 0.25; } }
+
+/* Tocar el botón del pedido: se aplasta y vuelve */
+.motion .is-bumped { animation: bump 0.42s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes bump { 25% { transform: scale(1.06, 0.72); } 60% { transform: scale(0.97, 1.1); } }
+
+/* Caritas del encabezado y del pie: ruedan con la página */
+.motion .brand .ico-smiley { transform: rotate(var(--roll, 0deg)); }
+
+.motion .cp-modal.open .cp-modal-content { animation: sheet-up 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+@keyframes sheet-up { from { transform: translateY(40px) scaleY(0.94); } }
+
+.casas-photo { position: relative; overflow: hidden; }
+
+/* Cinta de ingredientes: avanza con el dedo, no sola */
+.strip { overflow: hidden; }
+.tape { display: flex; width: max-content; padding: 14px 0; will-change: transform; }
+.tape span { padding-right: 2.4em; white-space: nowrap; }
+
+/* Abierto / cerrado según el horario publicado */
+.estado { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 14px; margin-bottom: 22px; background: var(--cp-black); color: var(--cp-cream); font-size: 0.875rem; font-weight: 700; }
+.estado::before { content: ''; width: 10px; height: 10px; background: #8a8a8a; }
+.estado[data-abierto="1"] { background: var(--cp-red); color: var(--cp-black); }
+.estado[data-abierto="1"]::before { background: var(--cp-black); }
+
+/* --------------------------------------------------------------------------
+   7. Agregar al pedido: cuatro solapas de papel cuadriculado envuelven la foto
+   y el paquete salta al botón. 8. Pedido enviado: sello de la casa.
+   -------------------------------------------------------------------------- */
+.paquete { position: fixed; z-index: 9000; left: 0; top: 0; width: 120px; height: 120px; pointer-events: none; perspective: 500px; will-change: transform; }
+.paquete > img { width: 100%; height: 100%; object-fit: cover; background: var(--cp-blue); }
+.paquete > u {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  background: linear-gradient(var(--cp-red) 1px, transparent 1px) 0 0 / 15px 15px, linear-gradient(90deg, var(--cp-red) 1px, transparent 1px) 0 0 / 15px 15px, var(--cp-cream);
+}
+.paquete > u:nth-of-type(1) { clip-path: polygon(0 0, 100% 0, 50% 52%); transform-origin: 50% 0; }
+.paquete > u:nth-of-type(2) { clip-path: polygon(100% 0, 48% 50%, 100% 100%); transform-origin: 100% 50%; }
+.paquete > u:nth-of-type(3) { clip-path: polygon(0 100%, 100% 100%, 50% 48%); transform-origin: 50% 100%; }
+.paquete > u:nth-of-type(4) { clip-path: polygon(0 0, 52% 50%, 0 100%); transform-origin: 0 50%; }
+.paquete > s { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: var(--cp-cream); color: var(--cp-red); display: grid; place-items: center; text-decoration: none; }
+
+.sello { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; pointer-events: none; }
+.sello > div { display: grid; justify-items: center; gap: 22px; padding: 30px 38px 40px; border: 8px solid var(--cp-red); background: var(--cp-cream); color: var(--cp-red); font-weight: 700; font-size: clamp(1.6rem, 7vw, 3rem); line-height: 1; text-align: center; }
+.sello .ico-smiley { width: 96px; height: 96px; }
+.sello p { transform: scaleY(1.5); }

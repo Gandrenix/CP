@@ -1,0 +1,197 @@
+/* ==========================================================================
+   CP CLUB - piel de la pantalla del cliente (/club). Va encima de club.css y
+   solo aplica con body.cuarto: la caja (/club/caja) no la carga.
+   Idea: la web es un impreso; el Club es el videojuego escondido detrás del
+   muro. Todo es papel de caja registradora, ladrillo y stickers.
+   ========================================================================== */
+.cuarto {
+  --red: #FF1011; --red-dk: #A50A0B; --red-hv: #D90C0D; --red-tx: #B80D10;
+  --cream: #FEF9EF; --cream-dk: #EFE5D0;
+  --teal: #A8CED4; --teal-dp: #2E5556;
+  --ink: #171717; --muted: #5A544C; --line: #171717; --card: #FEF9EF;
+  --f-body: 'Supply', 'Courier New', monospace;
+
+  color: var(--ink); background-color: #A8CED4;
+  /* azulejo pixel del local */
+  background-image: linear-gradient(#93BEC5 4px, transparent 4px), linear-gradient(90deg, #93BEC5 4px, transparent 4px);
+  background-size: 64px 64px; background-position: 50% 0;
+}
+
+/* ---------- Encabezado ---------- */
+.cuarto .cl-top { background: var(--red); border-bottom: 4px solid var(--ink); }
+.cuarto .cl-brand { color: var(--cream); font-size: 24px; letter-spacing: 0; }
+.cuarto .cl-brand::before { content: none; }
+.cuarto .cl-brand span { display: inline-block; transform: scaleY(1.35); }
+.cuarto .cl-back, .cuarto .cl-link { color: var(--cream); font-size: 12px; min-height: 44px; }
+.cuarto .cl-back:hover, .cuarto .cl-link:hover { color: var(--ink); }
+
+/* ---------- Botones ---------- */
+.cuarto .cl-btn { font: 700 16px/1.2 var(--f-title); padding: 15px 18px; box-shadow: 0 0 0 4px var(--ink), 4px 8px 0 4px var(--ink); transition: transform .08s steps(2), box-shadow .08s steps(2); }
+.cuarto .cl-btn:not(.ghost):not(:disabled) { background: var(--red); color: var(--ink); }
+.cuarto .cl-btn:not(.ghost):not(:disabled):hover { background: var(--ink); color: var(--cream); }
+.cuarto .cl-btn:active { transform: translate(4px, 8px); box-shadow: 0 0 0 4px var(--ink); }
+.cuarto .cl-btn.ghost { color: var(--ink); background: var(--cream); box-shadow: 0 0 0 4px var(--ink); }
+.cuarto .cl-btn:disabled { background: #CFC7B8; color: #5A544C; box-shadow: 0 0 0 4px #8d867a; }
+.cuarto :focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+.cuarto .cl-btn:focus-visible { outline-color: var(--red); outline-offset: 8px; }
+
+/* ---------- La maquinita ---------- */
+.cuarto .cabinet { background: var(--red); border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+.cuarto .marquee { background: var(--red); color: var(--cream); border-bottom: 4px solid var(--ink); padding: 14px 16px 10px; }
+.cuarto .marquee h2 { font-size: 26px; letter-spacing: 0; line-height: 1; transform: scaleY(1.4); }
+.cuarto .marquee span { border-color: var(--ink); color: var(--cream); font-size: 14px; }
+.cuarto .stage-wrap { background: var(--ink); }
+.cuarto .stage { border: 0; }
+.cuarto .stage::before { content: none; }
+.cuarto .stage .spr { translate: var(--px, 0) var(--py, 0); }
+.motion .cuarto .stage .spr { transition: translate .34s steps(5); }
+.cuarto .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.cuarto .controls { border-top: 4px solid var(--ink); background: var(--red); padding: 14px 16px 18px; }
+.cuarto .controls button { background: var(--cream); color: var(--ink); border: 0; box-shadow: 0 0 0 4px var(--ink), 0 8px 0 0 var(--ink); min-height: 44px; min-width: 44px; margin: 0 2px; }
+.cuarto .controls button:active { transform: translateY(4px); box-shadow: 0 0 0 4px var(--ink); }
+.cuarto .pad { gap: 8px; }
+.cuarto #sound { font-size: 12px; padding: 0 12px; color: var(--ink); }
+.cuarto #sound[aria-pressed=true] { background: var(--ink); color: var(--cream); }
+.cuarto .hints { background: var(--ink); color: var(--cream); padding: 6px 16px 10px; font-size: 13px; }
+.cuarto .room-banner { background: var(--cream); color: var(--ink); border: 4px solid var(--ink); }
+
+/* ---------- Papel de caja: entrar, tablero, avisos ---------- */
+.cuarto .cl-screen { padding: 0 0 54px; }
+.cuarto #s-login, .cuarto .scoreboard {
+  background: var(--cream); color: var(--ink); border: 0; box-shadow: none; padding: 30px clamp(18px, 4vw, 30px) 38px;
+  /* borde de sierra arriba y abajo, como el tiquete cortado de la registradora */
+  --sierra: conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / 16px 51% repeat-x, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 100% / 16px 51% repeat-x;
+  -webkit-mask: var(--sierra); mask: var(--sierra);
+}
+.cuarto .cl-title { font-size: clamp(38px, 4.6vw, 58px); letter-spacing: 0; line-height: 1.5; margin: 8px 0 14px; }
+.cuarto .cl-title span { display: inline-block; transform: scaleY(1.5); }
+.cuarto .cl-title em, .cuarto .cl-title { color: var(--red); }
+.cuarto .cl-sub, .cuarto .sheet-p, .cuarto .bar-note { color: var(--ink); font-size: 15px; line-height: 1.5; }
+.cuarto .cl-label, .cuarto .hud-unit, .cuarto .hud-who { color: var(--muted); font-size: 12px; }
+.cuarto .cl-msg { color: var(--ink); }
+.cuarto .cl-msg.err { color: var(--red-tx); font-weight: 700; }
+.cuarto .cl-foot, .cuarto .cl-foot button { color: var(--ink); }
+.cuarto .cl-foot { font-size: 13px; }
+
+.cuarto .cl-field { background: #fff; border: 0; box-shadow: 0 0 0 4px var(--ink); }
+.cuarto .cl-pre { background: var(--ink); color: var(--cream); }
+.cuarto .cl-in { color: var(--ink); font-size: clamp(22px, 6vw, 28px); letter-spacing: .04em; min-height: 58px; }
+.cuarto .cl-in::placeholder { color: #8d867a; }
+.cuarto .cl-in:focus-visible { outline: none; }
+.cuarto .cl-field:focus-within { box-shadow: 0 0 0 4px var(--red); }
+
+/* Cada número del celular pone un ladrillo */
+.pared { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0; margin: 14px -4px 0; background: var(--ink); border: 4px solid var(--ink); }
+.pared i { height: 22px; background: #D9CFBC; border-right: 4px solid var(--ink); }
+.pared i:last-child { border-right: 0; }
+.pared i.on { background: var(--red); box-shadow: inset 0 4px 0 #FF6A64, inset 0 -4px 0 var(--red-dk); }
+.motion .pared i.on { animation: ladrillo .2s steps(3); }
+@keyframes ladrillo { from { transform: translateY(-46px); } }
+.motion .pared.is-full { animation: pared-lista .3s steps(4); }
+@keyframes pared-lista { 25% { transform: translateY(4px); } 60% { transform: translateY(-4px); } }
+
+.cuarto .cl-chip { background: var(--cream); color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.cuarto .cl-chip:hover { background: var(--ink); color: var(--cream); }
+
+/* ---------- Tablero ---------- */
+.cuarto .hud { border-bottom: 4px dashed var(--ink); padding-bottom: 22px; margin-bottom: 18px; }
+.cuarto .hud-pts { color: var(--red); font-size: clamp(56px, 8vw, 84px); line-height: 1; transform: scaleY(1.35); transform-origin: 0 60%; margin-bottom: 10px; }
+.cuarto .hud-who b { color: var(--ink); font: 700 18px/1.1 var(--f-title); }
+.cuarto .tier-line { color: var(--ink); font-size: 14px; }
+.cuarto .bar { background: var(--ink); padding: 4px; gap: 4px; }
+.cuarto .bar i { height: 16px; background: #D9CFBC; }
+.cuarto .bar i.on { background: #D9CFBC; }
+.cuarto .bar i.on::after { background: var(--red); border-top: 4px solid #FF6A64; }
+.cuarto .bar-note b { color: var(--red-tx); font-weight: 700; }
+.cuarto .reward-link { background: var(--ink); color: var(--cream); font-size: 13px; padding: 12px 14px; box-shadow: none; }
+.cuarto .notice { background: var(--ink); color: var(--cream); border: 0; margin: 18px 0 0; padding: 14px 16px; font-size: 14px; }
+
+/* La tarjeta de los 10 stickers, la que CP ya tenía */
+.stickers { margin: 22px 0 0; padding: 18px 0 0; border-top: 4px dashed var(--ink); }
+.stickers-t { margin: 0 0 12px; font-weight: 700; font-size: 15px; line-height: 1.4; }
+.stickers-t b { color: var(--red-tx); }
+.stickers ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.stickers li { aspect-ratio: 1; border-radius: 50%; border: 3px dashed #A89F8F; display: grid; place-items: center; font: 700 clamp(20px, 5vw, 26px)/1 var(--f-title); color: #A89F8F; position: relative; }
+.stickers li.on { border: 3px solid var(--red); background: var(--red); color: var(--cream); rotate: var(--g, 0deg); }
+.stickers li.cara.on { background: var(--teal); color: var(--red); }
+.stickers li svg { width: 62%; height: 62%; }
+.motion .stickers li.nuevo { animation: pegar .3s var(--delay, 0ms) steps(5) both; }
+@keyframes pegar { from { opacity: 0; transform: scale(2.4) rotate(-30deg); } 60% { opacity: 1; transform: scale(.88); } }
+
+/* ---------- Premios: tiquetes con muesca ---------- */
+.cuarto .cl-h { font: 700 26px/1 var(--f-title); letter-spacing: 0; color: var(--ink); margin: 36px 0 20px; }
+.cuarto .cl-h > span { display: inline-block; transform: scaleY(1.4); }
+.cuarto .cl-h::after { content: none; }
+.cuarto .rew, .cuarto .bday {
+  border: 0; background: var(--cream); color: var(--ink); box-shadow: none; padding: 18px 22px; margin-bottom: 14px;
+  -webkit-mask: radial-gradient(circle 9px at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle 9px at 0 50%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.cuarto .rew.lock { background: #D5E6E8; }
+.cuarto .rew.ok .rew-desc, .cuarto .rew-desc { color: var(--ink); font-size: 14px; }
+.cuarto .rew-name { font-size: 20px; line-height: 1.15; }
+.cuarto .rew.ok .rew-name { color: var(--red); }
+.cuarto .rew .rew-cost, .cuarto .rew.ok .rew-cost { color: var(--ink); font-size: 13px; }
+.cuarto .rew .ico-wrap, .cuarto .bday .ico-wrap { background: var(--teal); border: 0; }
+.cuarto .rew.lock .ico-wrap { background: #BFD8DC; }
+.cuarto .rew.lock .ico { opacity: .55; filter: grayscale(.6); }
+.cuarto .rew .need { border-top: 2px dashed #7d9ca1; color: var(--ink); font-size: 12px; }
+.cuarto .rew.ok .cl-btn { margin: 10px 4px 10px; flex-basis: calc(100% - 8px); }
+.motion .cuarto .rew.ok:hover .ico { animation: brinco .4s steps(4); }
+@keyframes brinco { 40% { transform: translateY(-10px); } }
+
+.cuarto .bday { align-items: flex-start; }
+.cuarto .bday-body { color: var(--ink); line-height: 1.5; }
+.cuarto .bday-body b { color: var(--red); font-size: 20px; line-height: 1.15; }
+.cuarto .bday-form { gap: 12px; }
+.cuarto .bday-form select { background: #fff; color: var(--ink); box-shadow: 0 0 0 3px var(--ink); min-height: 44px; font-size: 14px; }
+.cuarto .bday-form .cl-btn { box-shadow: 0 0 0 3px var(--ink); font-size: 14px; }
+.cuarto .how li { color: var(--ink); font-size: 15px; line-height: 1.5; }
+.cuarto .how b { color: var(--ink); font-weight: 700; }
+.cuarto .how li::before { width: 32px; height: 32px; color: var(--ink); font-size: 16px; }
+
+/* ---------- Hojas ---------- */
+.cuarto .cl-sheet { background: rgba(23, 23, 23, .78); }
+.cuarto .cl-card { background: var(--cream); color: var(--ink); border: 0; box-shadow: none; padding: 26px 24px 34px; }
+.cuarto .sheet-h { color: var(--red); font-size: 34px; line-height: 1.4; margin: 10px 0 14px; }
+.cuarto .sheet-h span { display: inline-block; transform: scaleY(1.4); }
+.cuarto .sheet-p b { color: var(--red-tx); }
+.cuarto .sheet-row { gap: 20px; padding: 0 4px 8px; }
+.cuarto .code-box { background: var(--red); color: var(--cream); border: 0; border-block: 6px dashed var(--cream); padding: 26px 8px; }
+.cuarto .timer { color: var(--ink); font-size: 16px; }
+.motion .cuarto #sc-show .code-box { animation: imprimir .5s steps(6) both; }
+@keyframes imprimir { from { clip-path: inset(0 0 100% 0); transform: translateY(-30px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+
+.sello-cp { position: absolute; left: 88%; top: 74%; z-index: 2; padding: 8px 12px 10px; border: 5px solid var(--red); background: var(--cream); color: var(--red); font: 700 18px/1.45 var(--f-title); text-align: center; white-space: nowrap; transform: translate(-50%, -50%) rotate(-8deg); pointer-events: none; }
+.sello-cp span { display: block; transform: scaleY(1.4); }
+
+/* Recibo que entra por debajo de la puerta cuando llegan puntos */
+.recibo {
+  position: absolute; left: 3%; bottom: 0; z-index: 4; width: 33%; min-width: 108px; padding: 12px 10px 20px;
+  background: var(--cream); color: var(--ink); text-align: center; font: 12px/1.5 var(--f-pix);
+  clip-path: polygon(0 8px, 5% 0, 10% 8px, 15% 0, 20% 8px, 25% 0, 30% 8px, 35% 0, 40% 8px, 45% 0, 50% 8px, 55% 0, 60% 8px, 65% 0, 70% 8px, 75% 0, 80% 8px, 85% 0, 90% 8px, 95% 0, 100% 8px, 100% 100%, 0 100%);
+}
+.recibo b { display: block; color: var(--red); font: 700 34px/1.35 var(--f-title); }
+
+/* ---------- Mesa de pruebas ---------- */
+.cuarto .demo { background: var(--ink); border-top-color: var(--red); }
+.cuarto .demo-t { color: var(--cream); }
+.cuarto .demo-b button { color: var(--cream); }
+
+@media (min-width: 850px) {
+  .cuarto .cl-card { border: 0; }
+  .stickers ol { grid-template-columns: repeat(10, 1fr); gap: 6px; }
+  .stickers li { font-size: 18px; border-width: 2px; }
+}
+@media (max-width: 380px) { .cuarto .hud-pts { font-size: 50px; } }
+
+html:not(.motion) .cuarto *, html:not(.motion) .cuarto *::before, html:not(.motion) .cuarto *::after { animation: none !important; transition: none !important; }
+html:not(.motion) .cuarto :is(.impact-rays, .dust) { display: none; }
+
+/* En escritorio la columna mide justo lo que pide el cuarto a 4x (640 px) */
+@media (min-width: 1180px) {
+  .cuarto .arcade-layout { grid-template-columns: 654px minmax(0, 1fr); gap: 36px; }
+  .cuarto .cabinet { max-width: 654px; }
+  .cuarto .cl-title { font-size: 52px; }
+}
+.cuarto #sd-spr { position: relative; }

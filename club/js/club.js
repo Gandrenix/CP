@@ -58,8 +58,12 @@
   }
 
   function setRoom(tierId, flash) {
+    const url = (id) => '/club/assets/' + S.atlas.rooms.items[String(id)].file;
+    const before = S.tierId;
     S.tierId = tierId;
-    S.stageEl.style.backgroundImage = 'url(/club/assets/' + S.atlas.rooms.items[String(tierId)].file + ')';
+    const paint = () => { S.stageEl.style.backgroundImage = 'url(' + url(S.tierId) + ')'; };
+    if (flash && before !== tierId) CP.remodel(S.stageEl, url(before), url(tierId)).catch(() => {}).then(paint);
+    else paint();
     S.sprite.setTier(tierId);
     $('#room-number').textContent = '0' + tierId + ' / 04';
     S.stageEl.dataset.tier = tierId;
@@ -141,6 +145,7 @@
     clearTimeout(S.levelTimer);
     S.busy = false;
     $('#phone').value = '';
+    $('#phone').dispatchEvent(new Event('input'));
     showScreen('login');
     setRoom(1);
     S.sprite.play('wave', { loop: false, onend: () => S.sprite.play('idle', { loop: true }) });
@@ -211,6 +216,8 @@
       note.append(mk('br'), 'Próximo premio: ', mk('b', '', nextReward.name), ' (faltan ' + nextReward.missing + ').');
     }
 
+    renderStickers(d, previous && !opts.first ? previous.available : 0);
+
     // aviso de puntos por vencer
     const ntc = $('#notice');
     if (d.expiresInDays !== null && d.expiresInDays <= 15) {
@@ -223,14 +230,16 @@
     renderRewards(d);
     renderBirthday(d);
 
-    if (d.tier.id !== prevTier) setRoom(d.tier.id);
-    else if (opts.first) setRoom(d.tier.id);
+    // Si subió de nivel, el cuarto lo cambia levelUp() con la remodelación
+    const rises = previous && !opts.first && d.tier.id > prevTier && d.lifetime > previous.lifetime;
+    if (!rises && (opts.first || d.tier.id !== prevTier)) setRoom(d.tier.id);
 
     if (previous && !opts.first && d.lifetime > previous.lifetime) {
       S.resetRoom();
-      CP.fx.earn(S.fxEl, S.atlas, d.lifetime - previous.lifetime, S.k);
+      CP.fx.earn(S.fxEl, S.atlas, S.k);
+      CP.receipt(S.stageEl, d.lifetime - previous.lifetime);
       const unlocked = d.rewards.some(r => r.affordable && previous.rewards.some(p => p.id === r.id && !p.affordable));
-      if (d.tier.id > prevTier) { levelUp(d.tier); return; }
+      if (rises) { levelUp(d.tier); return; }
       CP.impact(unlocked ? $('.scoreboard') : $('.hud'));
       if (unlocked && !CP.reduced()) combo.animate([{transform:'translateY(3px)'},{transform:'translateY(-3px)'},{transform:'none'}], 420);
       S.sprite.play(unlocked ? 'sparkle' : 'jump', {loop:false, onend:mood});
@@ -239,6 +248,35 @@
     } else if (!opts.keepAnim) {
       mood();
     }
+  }
+
+  // La tarjeta de 10 stickers que CP ya usaba: llena = burger gratis. Los números
+  // salen del premio real, así que si cambia el costo la tarjeta sigue cuadrando.
+  const FACE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 14.5c1.2 2.4 3.4 3.7 6 3.7s4.8-1.3 6-3.7"/><path d="M8.5 7v3M15.5 7v3"/></svg>';
+  function renderStickers(d, before) {
+    const box = $('#stickers');
+    const goal = R.rewardById('burger_papas');
+    const each = goal.cost / 10;
+    const on = Math.min(10, Math.floor(d.available / each));
+    const was = Math.min(10, Math.floor(before / each));
+    box.textContent = '';
+    const p = mk('p', 'stickers-t');
+    if (on === 10) p.append(mk('b', '', 'Tarjeta llena.'), ' Tu próxima burger va por nuestra cuenta.');
+    else p.append(mk('b', '', on + ' de 10 stickers'), ' para tu burger gratis. Cada ' + each + ' puntos pegan uno.');
+    const ol = mk('ol');
+    ol.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 10; i++) {
+      const kind = i % 3;
+      const li = mk('li', kind === 1 ? 'cara' : '', kind === 1 ? undefined : kind ? 'P' : 'C');
+      if (kind === 1) li.innerHTML = FACE;
+      li.style.setProperty('--g', [-9, 6, -4, 11, -7][i % 5] + 'deg');
+      if (i < on) {
+        li.classList.add('on');
+        if (i >= was) { li.classList.add('nuevo'); li.style.setProperty('--delay', (i - was) * 70 + 'ms'); }
+      }
+      ol.appendChild(li);
+    }
+    box.append(p, ol);
   }
 
   function renderRewards(d) {
@@ -485,6 +523,7 @@
     S.sprite.play('eat', { onend: () => S.sprite.play('jump', { onend: () => { S.busy = false; refresh(); } }) });
     doneSheet('¡Entregado!', 'Disfruta tu premio' + (reward ? ' (' + reward.name + ')' : '') + '. Gracias por ser del parche.', 'sparkle');
     CP.impact($('#sheet-done .hero-spr'));
+    CP.stamp($('#sd-spr'));
   }
 
   function expired() {
@@ -499,7 +538,8 @@
     CP.fx.confetti(S.fxEl, S.k, 50);
     S.sprite.play('jump', { onend: () => { S.busy = false; mood(); } });
     clearTimeout(S.levelTimer);
-    S.levelTimer = setTimeout(() => doneSheet('¡Nivel nuevo!', 'Ahora eres ' + tier.name + '. Tu cuarto tiene una pared más.', 'sparkle'), 600);
+    // Primero se ve la remodelación completa
+    S.levelTimer = setTimeout(() => doneSheet('¡Nivel nuevo!', 'Ahora eres ' + tier.name + '. Tu cuarto tiene una pared más.', 'sparkle'), CP.reduced() ? 600 : 2100);
   }
 
   // ------------------------------------------------------------------
@@ -530,7 +570,13 @@
     setRoom(1);
 
     const phoneIn = $('#phone');
-    phoneIn.addEventListener('input', () => { phoneIn.value = fmtInput(phoneIn.value); });
+    const wall = $('#pared');
+    const lay = () => {
+      const n = phoneIn.value.replace(/\D/g, '').length;
+      Array.from(wall.children).forEach((b, i) => b.classList.toggle('on', i < n));
+      wall.classList.toggle('is-full', n === 10);
+    };
+    phoneIn.addEventListener('input', () => { phoneIn.value = fmtInput(phoneIn.value); lay(); });
     $('#login-form').addEventListener('submit', (e) => { e.preventDefault(); doLogin(phoneIn.value); });
     $('#btn-out').addEventListener('click', logout);
     $('#open-priv').addEventListener('click', () => sheet('#sheet-priv', true));

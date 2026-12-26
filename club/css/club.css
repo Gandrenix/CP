@@ -66,10 +66,6 @@
 .stage .spr { position: absolute; cursor: pointer; }
 .stage .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .stage .flash { position: absolute; inset: 0; background: var(--cream); opacity: 0; pointer-events: none; }
-.fx-earn {
-  position: absolute; left: 50%; top: 42%; font-family: var(--f-pix); color: var(--gold);
-  text-shadow: 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink); white-space: nowrap;
-}
 .fx-part { position: absolute; top: 0; image-rendering: pixelated; }
 .fx-conf { position: absolute; top: 0; display: block; }
 
@@ -187,7 +183,7 @@
 .log b { color: var(--cream); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cl-btn, .cl-key { transition: none; }
+  .caja .cl-btn, .cl-key { transition: none; }
 }
 @media (max-width: 380px) {
   .hud-pts { font-size: 52px; }
@@ -306,6 +302,7 @@
   .cl-sheet {align-items:center}
 }
 @media(prefers-reduced-motion:reduce){
-  .cl *,.cl *::after,.cl *::before {animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .impact-rays,.dust,.stage[data-secret] .fx::after {display:none}
+  /* La pantalla del cliente tiene su propio interruptor: ver cuarto.css */
+  .caja *,.caja *::after,.caja *::before {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .caja .impact-rays {display:none}
 }

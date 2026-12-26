@@ -1,343 +1,307 @@
-// Cuatro Paredes - Controlador Principal de la Aplicación
+// Cuatro Paredes - Controlador principal de la portada
 
 document.addEventListener('DOMContentLoaded', () => {
+  initTitles();
   initNavbar();
-  initMenuTabs();
-  initCPWorldInteractions();
+  initMenu();
+  initProductSheet();
+  initOrderButtons();
   initModals();
-  initArcadeGame();
-  initOrderPanel();
-  initHeroParallax();
-  initGridParallax();
+  initWorld();
 });
 
-// 0. Parallax multicapa del Hero: la foto de fondo y la hamburguesa
-// flotante se mueven a distinta velocidad con el mouse (profundidad),
-// más un desplazamiento sutil por scroll que funciona en cualquier
-// dispositivo, incluido táctil (donde el mousemove simplemente no ocurre).
-function initHeroParallax() {
-  const heroSection = document.getElementById('hero');
-  const sceneBg = document.getElementById('heroSceneBg');
-  const cutout = document.getElementById('heroBurgerCutout');
-  if (!heroSection || !sceneBg || !cutout) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  let scrollOffset = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  let ticking = false;
-
-  function apply() {
-    sceneBg.style.transform = `translate3d(${pointerX * 10}px, ${(pointerY * 6) + (scrollOffset * 0.3)}px, 0) scale(1.06)`;
-    cutout.style.transform = `translate3d(${pointerX * -26}px, ${(pointerY * -18) + (scrollOffset * -0.15)}px, 0)`;
-    ticking = false;
-  }
-
-  function requestApply() {
-    if (!ticking) {
-      requestAnimationFrame(apply);
-      ticking = true;
-    }
-  }
-
-  function onScroll() {
-    const rect = heroSection.getBoundingClientRect();
-    if (rect.bottom > 0 && rect.top < window.innerHeight) {
-      scrollOffset = Math.min(Math.max(rect.top * -0.04, -18), 18);
-      requestApply();
-    }
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  if (window.matchMedia('(pointer: fine)').matches) {
-    heroSection.addEventListener('mousemove', (e) => {
-      const rect = heroSection.getBoundingClientRect();
-      pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      requestApply();
-    });
-
-    heroSection.addEventListener('mouseleave', () => {
-      pointerX = 0;
-      pointerY = 0;
-      requestApply();
-    });
-  }
-
-  apply();
+// 1. Títulos -----------------------------------------------------------------
+// Arma las líneas estiradas (ver .tall en main.css). "|" separa líneas. El
+// texto completo queda en aria-label para que se lea de corrido.
+function setTallText(el, text) {
+  el.setAttribute('aria-label', text.replace('|', ' '));
+  el.innerHTML = text.split('|').map(line =>
+    `<span class="tall-ln" aria-hidden="true"><span style="--n:${line.length}">${line}</span></span>`
+  ).join('');
 }
 
-// 0.1 Cuadrícula roja de fondo: se desplaza a una fracción de la velocidad
-// del scroll (parallax clásico) para dar sensación de profundidad en las
-// secciones de fondo plano. Un solo scroll listener mueve una custom
-// property en :root que todas las secciones leen (--grid-shift), en vez
-// de recalcular estilos por sección.
-function initGridParallax() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+function initTitles() {
+  const titles = document.querySelectorAll('[data-type]');
+  titles.forEach(el => setTallText(el, el.textContent.trim()));
+  if (!('IntersectionObserver' in window)) return;
 
-  const CELL = 84;
-  const root = document.documentElement;
-  let ticking = false;
-
-  function update() {
-    const shift = (window.scrollY * 0.15) % CELL;
-    root.style.setProperty('--grid-shift', `${shift}px`);
-    ticking = false;
-  }
-
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      requestAnimationFrame(update);
-      ticking = true;
-    }
-  }, { passive: true });
-
-  update();
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      target.classList.remove('is-waiting');
+      target.classList.add('is-typing');
+      io.unobserve(target);
+    });
+  }, { threshold: 0.4 });
+  titles.forEach(el => { el.classList.add('is-waiting'); io.observe(el); });
 }
 
-// 1. Barra de Navegación y Scroll Suave
+// 2. Navegación --------------------------------------------------------------
 function initNavbar() {
-  const header = document.querySelector('.site-header');
-  const navLinks = document.querySelectorAll('.nav-link');
-  const mobileToggle = document.getElementById('mobileMenuToggle');
-  const mobileMenu = document.getElementById('mobileNavDrawer');
-
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 40) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
-    }
-  });
-
-  navLinks.forEach(link => {
-    link.addEventListener('click', (e) => {
-      const targetId = link.getAttribute('href');
-      if (targetId && targetId.startsWith('#')) {
-        e.preventDefault();
-        const targetSection = document.querySelector(targetId);
-        if (targetSection) {
-          const headerHeight = header.offsetHeight;
-          const targetPosition = targetSection.getBoundingClientRect().top + window.pageYOffset - headerHeight;
-          window.scrollTo({
-            top: targetPosition,
-            behavior: 'smooth'
-          });
-          if (mobileMenu && mobileMenu.classList.contains('open')) {
-            mobileMenu.classList.remove('open');
-          }
-        }
-      }
-    });
-  });
-
-  if (mobileToggle && mobileMenu) {
-    mobileToggle.addEventListener('click', () => {
-      mobileMenu.classList.toggle('open');
-    });
-  }
+  const nav = document.getElementById('mainNav');
+  const toggle = document.getElementById('navToggle');
+  const setOpen = (open) => {
+    nav.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Cerrar navegación' : 'Abrir navegación');
+  };
+  toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
 }
 
-// 2. Pestañas de Menú (Panel 2)
-let currentMenuCategory = 'burgers';
+function scrollToMenu() {
+  document.getElementById('menu').scrollIntoView();
+}
 
-function initMenuTabs() {
-  const categoryBtns = document.querySelectorAll('.menu-cat-btn');
-  const menuContainer = document.getElementById('menuItemsContainer');
+// 3. Menú --------------------------------------------------------------------
+const MENU_TITLES = {
+  burgers: 'LAS BURGERS.',
+  combos: 'LOS COMBOS.',
+  papas: 'LAS PAPAS.',
+  bebidas: 'LAS BEBIDAS.',
+  adiciones: 'LAS ADICIONES.'
+};
 
-  function renderCategory(catKey) {
-    const items = MENU_DATA[catKey] || [];
-    if (!menuContainer) return;
+const money = (n) => '$' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-    menuContainer.innerHTML = items.map(item => `
-      <div class="menu-item-row" data-id="${item.id}">
-        <div class="menu-item-media${item.mediaFit === 'contain' ? ' menu-item-media--icon' : ''}">
-          <img src="${item.image}" alt="${item.name}" loading="lazy">
-          ${item.tag ? `<span class="menu-item-badge${item.tag === 'NUEVA' ? ' tag-teal' : ''}">${item.tag}</span>` : ''}
-        </div>
-        <div class="menu-item-details">
-          <div class="menu-item-header">
-            <h3 class="menu-item-name">${item.name}</h3>
-            <span class="menu-item-price">${window.cpCart ? window.cpCart.formatMoney(item.price) : `$${item.price}`}</span>
-          </div>
-          <p class="menu-item-desc">${item.description}</p>
-          ${item.comboNote ? `<p class="menu-item-combo-note">${item.comboNote}</p>` : ''}
-          <button class="menu-item-order-link" onclick="handleMenuOrder('${catKey}', '${item.id}')">
-            PEDIR <span>&rarr;</span>
-          </button>
-        </div>
+function findItem(id) {
+  return Object.values(MENU_DATA).flat().find(i => i.id === id);
+}
+
+function mediaHtml(item, eager) {
+  return `<img src="${item.image}" alt="${item.name}"${eager ? '' : ' loading="lazy"'}>`;
+}
+
+function cardHtml(item) {
+  return `
+    <article class="item">
+      <div class="item-media">${mediaHtml(item)}</div>
+      <div class="item-body">
+        <h3 class="item-name">${item.name}</h3>
+        <span class="item-price">${money(item.price)}</span>
+        <p class="item-desc">${item.description}</p>
+        <button type="button" class="item-cta" data-item="${item.id}" aria-label="${item.options ? 'Ver opciones de' : 'Agregar'} ${item.name}">${item.options ? 'VER OPCIONES' : 'AGREGAR'}</button>
       </div>
-    `).join('');
-  }
+    </article>`;
+}
 
-  categoryBtns.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      categoryBtns.forEach(b => b.classList.remove('active'));
-      e.currentTarget.classList.add('active');
-      currentMenuCategory = e.currentTarget.getAttribute('data-cat');
-      renderCategory(currentMenuCategory);
-    });
+function rowHtml(item) {
+  return `
+    <div class="price-row">
+      <img src="${item.image}" alt="" loading="lazy">
+      <div><h3>${item.name}</h3><p>${item.description}</p></div>
+      <strong>${money(item.price)}</strong>
+      <button type="button" class="price-add" data-item="${item.id}" aria-label="Agregar ${item.name}">AGREGAR</button>
+    </div>`;
+}
+
+function showMenuCategory(cat) {
+  const items = MENU_DATA[cat];
+  document.querySelectorAll('#menuTabs button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
+  setTallText(document.getElementById('menuTitle'), MENU_TITLES[cat]);
+
+  const box = document.getElementById('menuItems');
+  if (cat === 'bebidas' || cat === 'adiciones') {
+    box.innerHTML = `<div class="price-list">${items.map(rowHtml).join('')}</div>`;
+  } else {
+    const layout = cat === 'burgers' ? 'burgers' : items.length;
+    box.innerHTML = `<div class="item-grid item-grid--${layout}">${items.map(cardHtml).join('')}</div>`;
+  }
+}
+
+function initMenu() {
+  document.getElementById('menuTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cat]');
+    if (!btn) return;
+    showMenuCategory(btn.dataset.cat);
+    btn.scrollIntoView({ block: 'nearest', inline: 'center' });
   });
 
-  // Render inicial
-  renderCategory('burgers');
+  document.getElementById('menuItems').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-item]');
+    if (!btn) return;
+    const item = findItem(btn.dataset.item);
+    if (item.options) openProduct(item);
+    else window.cpCart.addItem(item);
+  });
+
+  showMenuCategory('burgers');
 }
 
-function handleMenuOrder(catKey, itemId) {
-  const items = MENU_DATA[catKey];
-  const item = items.find(i => i.id === itemId);
-  if (item && window.cpCart) {
-    window.cpCart.addItem(item);
-    window.cpCart.openCart();
-  }
+// 4. Producto: opciones, extras y cantidad en un solo lugar ------------------
+let product = null; // { item, qty }
+
+function openProduct(item) {
+  product = { item, qty: 1 };
+  const extras = MENU_DATA.adiciones.filter(a => a.extra);
+  document.getElementById('productForm').innerHTML = `
+    <div class="product-photo">${mediaHtml(item, true)}</div>
+    <div class="product-body">
+      <h2 id="productName">${item.name}</h2>
+      <p>${item.description}</p>
+      <fieldset>
+        <legend>ELIGE</legend>
+        ${item.options.map((o, i) => `
+          <label class="choice"><input type="radio" name="option" value="${i}"${i === 0 ? ' checked' : ''}>
+            <span>${o.label}${o.note ? `<small>${o.note}</small>` : ''}</span><b>${money(o.price)}</b></label>`).join('')}
+        <label class="choice" id="trufadasChoice" hidden><input type="checkbox" name="trufadas">
+          <span>Cambiar a papas trufadas</span><b>+${money(COMBO_TRUFADAS_PRICE)}</b></label>
+      </fieldset>
+      <fieldset>
+        <legend>EXTRAS</legend>
+        ${extras.map(x => `
+          <label class="choice"><input type="checkbox" name="extra" value="${x.id}">
+            <span>${x.name}</span><b>+${money(x.price)}</b></label>`).join('')}
+      </fieldset>
+      <div class="product-buy">
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="Quitar una">−</button>
+          <span id="productQty" aria-live="polite">1</span>
+          <button type="button" data-step="1" aria-label="Agregar una">+</button>
+        </div>
+        <button type="submit" class="btn btn-red" id="productAdd"></button>
+      </div>
+    </div>`;
+  updateProduct();
+  openModal('productModal');
 }
 
-// 3. Panel Pedir (Panel 4) - Selección rápida
-function initOrderPanel() {
-  const continueBtn = document.getElementById('pedirContinueBtn');
-  if (continueBtn) {
-    continueBtn.addEventListener('click', () => {
-      if (window.cpCart) {
-        // Desplazarse al menú o abrir carrito
-        const menuSection = document.getElementById('menu');
-        if (menuSection) {
-          const header = document.querySelector('.site-header');
-          const headerHeight = header ? header.offsetHeight : 70;
-          const pos = menuSection.getBoundingClientRect().top + window.pageYOffset - headerHeight;
-          window.scrollTo({ top: pos, behavior: 'smooth' });
-        }
-        window.cpCart.showToast(`Configuración: ${window.cpCart.city} • ${window.cpCart.mode}`);
-      }
-    });
-  }
+// Lee el formulario y devuelve la línea de pedido. El id incluye la
+// configuración: dos Azul Maple iguales se suman, dos distintas van aparte.
+function readProduct() {
+  const form = document.getElementById('productForm');
+  const option = product.item.options[Number(form.elements.option.value)];
+  const trufadas = option.combo && form.elements.trufadas.checked;
+  const extras = [...form.querySelectorAll('[name="extra"]:checked')].map(i => findItem(i.value));
+  const detail = [option.combo ? option.label : '', trufadas ? 'PAPAS TRUFADAS' : '', ...extras.map(x => x.name)].filter(Boolean);
+  return {
+    id: [product.item.id, option.key, trufadas ? 'trufadas' : '', ...extras.map(x => x.id)].filter(Boolean).join('|'),
+    title: product.item.name,
+    detail: detail.join(' + '),
+    name: [product.item.name, ...detail].join(' + ').replace(' + COMBO', ' COMBO'),
+    price: option.price + (trufadas ? COMBO_TRUFADAS_PRICE : 0) + extras.reduce((s, x) => s + x.price, 0),
+    image: product.item.image
+  };
 }
 
-// 4. Interacciones de CP World (Panel 6)
-function initCPWorldInteractions() {
-  document.querySelectorAll('[data-world-action]').forEach(card => {
-    card.addEventListener('click', (e) => {
-      const action = e.currentTarget.getAttribute('data-world-action');
-      if (action === 'eventos') {
-        scrollToSection('#eventos');
-      } else if (action === 'jim-pluk') {
-        openModal('colabPlukModal');
-      } else if (action === 'burger-dealers') {
-        openModal('dealersModal');
-      } else if (action === 'merch') {
-        openModal('merchModal');
-      } else if (action === 'objetos') {
-        openModal('objetosModal');
-      } else if (action === 'juegos') {
-        openModal('arcadeModal');
-      }
-    });
+function updateProduct() {
+  const form = document.getElementById('productForm');
+  const option = product.item.options[Number(form.elements.option.value)];
+  document.getElementById('trufadasChoice').hidden = !option.combo;
+  document.getElementById('productQty').textContent = product.qty;
+  document.getElementById('productAdd').textContent = `AGREGAR ${money(readProduct().price * product.qty)}`;
+}
+
+function initProductSheet() {
+  const form = document.getElementById('productForm');
+  form.addEventListener('change', updateProduct);
+  form.addEventListener('click', (e) => {
+    const step = e.target.closest('[data-step]');
+    if (!step) return;
+    product.qty = Math.max(1, product.qty + Number(step.dataset.step));
+    updateProduct();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    window.cpCart.addItem(readProduct(), product.qty);
+    closeModal('productModal');
   });
 }
 
-function scrollToSection(selector) {
-  const el = document.querySelector(selector);
-  if (el) {
-    const header = document.querySelector('.site-header');
-    const headerHeight = header ? header.offsetHeight : 70;
-    const pos = el.getBoundingClientRect().top + window.pageYOffset - headerHeight;
-    window.scrollTo({ top: pos, behavior: 'smooth' });
-  }
+// 5. Botones de pedido -------------------------------------------------------
+// Sin nada elegido llevan al menú; con algo elegido abren el pedido. El texto
+// ("HACER PEDIDO" / "VER PEDIDO (2)") lo mantiene al día cart.js.
+function initOrderButtons() {
+  document.querySelectorAll('[data-order-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (window.cpCart.items.length) window.cpCart.openCart();
+      else scrollToMenu();
+    });
+  });
+  document.getElementById('emptyCartMenu').addEventListener('click', () => window.cpCart.closeCart());
 }
 
-// 5. Sistema de Modales Unificado
+// 6. Modales -----------------------------------------------------------------
+let modalReturnFocus = null;
+
 function openModal(id) {
   const modal = document.getElementById(id);
-  if (modal) {
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
+  if (!modal) return;
+  modalReturnFocus = document.activeElement;
+  modal.classList.add('open');
+  modal.querySelector('.cp-modal-content').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  modal.querySelector('.modal-close-trigger').focus({ preventScroll: true });
 }
 
 function closeModal(id) {
   const modal = document.getElementById(id);
-  if (modal) {
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
-  }
+  if (!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+  if (id === 'arcadeModal') destroyArcadeInstance();
+  if (modalReturnFocus) modalReturnFocus.focus({ preventScroll: true });
 }
 
 function initModals() {
-  document.querySelectorAll('.modal-close-trigger').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const modal = e.currentTarget.closest('.cp-modal');
-      if (modal) {
-        modal.classList.remove('open');
-        document.body.style.overflow = '';
-      }
-    });
-  });
-
   document.querySelectorAll('.cp-modal').forEach(modal => {
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        modal.classList.remove('open');
-        document.body.style.overflow = '';
-      }
+      if (e.target === modal || e.target.closest('.modal-close-trigger')) closeModal(modal.id);
     });
   });
-
-  // Modal Cómo Llegar (Las Casas)
-  document.querySelectorAll('[data-store-map]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const store = e.currentTarget.getAttribute('data-store-map');
-      openStoreMapModal(store);
-    });
+  document.querySelectorAll('[data-modal-open]').forEach(btn => {
+    btn.addEventListener('click', () => openModal(btn.dataset.modalOpen));
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.querySelector('.cp-modal.open');
+    if (open) closeModal(open.id);
+    else window.cpCart.closeCart();
+  });
+  // PQRS: sale por el WhatsApp del local, que es donde lo atienden
+  document.getElementById('pqrsForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target.elements;
+    const text = `${f.tipo.value.toUpperCase()} (página web)\nNombre: ${f.nombre.value.trim()}\n${f.mensaje.value.trim()}`;
+    window.open(`https://api.whatsapp.com/send?phone=${window.cpCart.phoneBga}&text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    closeModal('pqrsModal');
+  });
+  document.getElementById('openMap').addEventListener('click', () => {
+    openModal('storeMapModal');
+    if (window.showStoreOnMap) window.showStoreOnMap('bucaramanga');
+  });
+}
 
-  // Modal RSVP Eventos
-  document.querySelectorAll('[data-event-rsvp]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const eventId = e.currentTarget.getAttribute('data-event-rsvp');
-      openEventRSVPModal(eventId);
+// 7. CP World ----------------------------------------------------------------
+function initWorld() {
+  const toggle = document.getElementById('worldToggle');
+  const list = document.getElementById('worldList');
+  toggle.addEventListener('click', () => {
+    list.hidden = !list.hidden;
+    toggle.setAttribute('aria-expanded', String(!list.hidden));
+    toggle.textContent = list.hidden ? 'EXPLORAR CP' : 'CERRAR';
+    if (!list.hidden) list.scrollIntoView({ block: 'nearest' });
+  });
+  list.querySelector('[data-menu-cat]').addEventListener('click', (e) => showMenuCategory(e.currentTarget.dataset.menuCat));
+
+  document.getElementById('openArcade').addEventListener('click', () => {
+    openModal('arcadeModal');
+    loadArcadeScripts().then(startArcadeInstance).catch(err => {
+      console.error('No se pudo cargar CP Burger Breaker', err);
     });
   });
 }
 
-function openStoreMapModal(store) {
-  const title = document.getElementById('mapModalTitle');
-  const address = document.getElementById('mapModalAddress');
-  const hours = document.getElementById('mapModalHours');
-  const link = document.getElementById('mapModalExternalLink');
-
-  if (title) title.textContent = 'CUATRO PAREDES • BUCARAMANGA';
-  if (address) address.textContent = 'Cra 35 #37-46, El Prado, San Gil plaza, Local 431, Bucaramanga.';
-  if (hours) hours.textContent = 'Martes a Domingo: 12:00 p.m. - 10:00 p.m.';
-  if (link) link.href = 'https://maps.google.com/?q=Cra+35+37-46+Bucaramanga';
-
-  openModal('storeMapModal');
-
-  if (window.showStoreOnMap) {
-    window.showStoreOnMap('bucaramanga');
-  }
-}
-
-function openEventRSVPModal(eventId) {
-  const event = EVENTS_DATA.find(ev => ev.id === eventId) || EVENTS_DATA[0];
-  const title = document.getElementById('eventRsvpTitle');
-  const info = document.getElementById('eventRsvpInfo');
-  if (title) title.textContent = event.title;
-  if (info) info.textContent = `${event.date} • ${event.time} • ${event.location}`;
-  openModal('eventModal');
-}
-
-// 6. Minijuego Arcade: "CP Burger Breaker" (js/game/*.js)
-// Los archivos del juego pesan ~lo suficiente como para no cargarlos si
-// nadie va a jugar: se inyectan la primera vez que se abre el modal, y la
-// instancia se crea/destruye con cada apertura/cierre para no dejar loops
-// de requestAnimationFrame corriendo de fondo con el modal cerrado.
+// Minijuego "CP Burger Breaker" (js/game/*.js): los archivos se inyectan la
+// primera vez que se abre, y la instancia se crea/destruye con cada apertura
+// para no dejar loops de requestAnimationFrame corriendo con el modal cerrado.
 let cpArcadeInstance = null;
 let cpArcadeScriptsPromise = null;
 
 function loadArcadeScripts() {
   if (cpArcadeScriptsPromise) return cpArcadeScriptsPromise;
-  const sources = window.CP_GAME_SCRIPTS || [];
-  cpArcadeScriptsPromise = sources.reduce((chain, src) => {
+  cpArcadeScriptsPromise = (window.CP_GAME_SCRIPTS || []).reduce((chain, src) => {
     return chain.then(() => new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = src;
@@ -349,34 +313,13 @@ function loadArcadeScripts() {
   return cpArcadeScriptsPromise;
 }
 
-function initArcadeGame() {
-  const arcadeModal = document.getElementById('arcadeModal');
-  const openTrigger = document.querySelector('[data-world-action="juegos"]');
-  if (!arcadeModal || !openTrigger) return;
-
-  openTrigger.addEventListener('click', () => {
-    loadArcadeScripts().then(startArcadeInstance).catch(err => {
-      console.error('No se pudo cargar CP Burger Breaker', err);
-    });
-  });
-
-  // Si cierran el modal (X, click afuera, o Escape ya manejado por el
-  // navegador para fullscreen) destruimos la instancia: para el loop de
-  // render, quita listeners de input y de ResizeObserver.
-  arcadeModal.querySelectorAll('.modal-close-trigger').forEach(btn => {
-    btn.addEventListener('click', destroyArcadeInstance);
-  });
-  arcadeModal.addEventListener('click', (e) => {
-    if (e.target === arcadeModal) destroyArcadeInstance();
-  });
-}
-
 function startArcadeInstance() {
-  if (cpArcadeInstance) return; // ya corriendo
+  // Pudieron cerrar el modal mientras cargaban los archivos
+  if (cpArcadeInstance || !document.getElementById('arcadeModal').classList.contains('open')) return;
   const canvas = document.getElementById('arcadeCanvas');
   const shell = document.getElementById('gameShell');
   const canvasWrap = document.querySelector('.game-canvas-wrap');
-  if (!canvas || !shell || !canvasWrap || !window.CPGame || !window.CPGame.BurgerBreaker) return;
+  if (!window.CPGame || !window.CPGame.BurgerBreaker) return;
 
   cpArcadeInstance = new window.CPGame.BurgerBreaker({
     canvas, canvasWrap, shell, hudRoot: shell, primaryBtn: document.getElementById('startArcadeBtn')

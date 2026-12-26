@@ -7,7 +7,8 @@ window.CPClub = window.CPClub || {};
   'use strict';
 
   const BASE = '/club/assets/';
-  CP.reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // En /club manda window.cpMotion (la elección del pie de la web); la caja sigue al sistema
+  CP.reduced = () => window.cpMotion === undefined ? matchMedia('(prefers-reduced-motion: reduce)').matches : !window.cpMotion;
   let lastImpact = -1000;
   CP.impact = function (el) {
     if (CP.reduced() || performance.now() - lastImpact < 700) return;
@@ -153,21 +154,8 @@ window.CPClub = window.CPClub || {};
   // Efectos sobre una capa (posición absoluta dentro del escenario)
   // ------------------------------------------------------------------
   CP.fx = {
-    earn(layer, atlas, n, k) {
-      const tag = document.createElement('div');
-      tag.className = 'fx-earn';
-      tag.textContent = '+' + n;
-      tag.style.fontSize = 10 * k + 'px';
-      layer.appendChild(tag);
-      if (!CP.reduced()) {
-        tag.animate([
-          { transform: 'translate(-50%, 0)', opacity: 0 },
-          { transform: 'translate(-50%, -' + 6 * k + 'px)', opacity: 1, offset: .2 },
-          { transform: 'translate(-50%, -' + 22 * k + 'px)', opacity: 0 }
-        ], { duration: 1800, easing: 'steps(14)' });
-      }
-      setTimeout(() => tag.remove(), 1800);
-      // lluvia de mini burgers
+    // lluvia de mini burgers (los puntos los anuncia CP.receipt)
+    earn(layer, atlas, k) {
       if (CP.reduced()) return;
       for (let i = 0; i < 5 && layer.childElementCount < 18; i++) {
         const p = document.createElement('div');

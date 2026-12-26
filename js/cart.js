@@ -17,10 +17,9 @@ class CuatroParedesCart {
   initElements() {
     this.cartDrawer = document.getElementById('cartDrawer');
     this.cartBackdrop = document.getElementById('cartBackdrop');
-    this.cartTriggerBtn = document.getElementById('cartTriggerBtn');
     this.cartCloseBtn = document.getElementById('cartCloseBtn');
     this.cartItemsList = document.getElementById('cartItemsList');
-    this.cartBadge = document.getElementById('cartBadge');
+    this.cartFormBlock = document.getElementById('cartFormBlock');
     this.cartSubtotalElem = document.getElementById('cartSubtotal');
     this.cartDeliveryFeeElem = document.getElementById('cartDeliveryFee');
     this.cartTotalElem = document.getElementById('cartTotal');
@@ -30,9 +29,6 @@ class CuatroParedesCart {
   }
 
   bindEvents() {
-    if (this.cartTriggerBtn) {
-      this.cartTriggerBtn.addEventListener('click', () => this.openCart());
-    }
     if (this.cartCloseBtn) {
       this.cartCloseBtn.addEventListener('click', () => this.closeCart());
     }
@@ -44,14 +40,6 @@ class CuatroParedesCart {
       this.chatOrderBtn.addEventListener('click', () => this.checkoutChat());
     }
 
-    // Escuchar cambios de ciudad y modo en el panel Pedir
-    document.querySelectorAll('[data-order-city]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const city = e.currentTarget.getAttribute('data-order-city');
-        this.setCity(city);
-      });
-    });
-
     document.querySelectorAll('[data-order-mode]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const mode = e.currentTarget.getAttribute('data-order-mode');
@@ -60,32 +48,10 @@ class CuatroParedesCart {
     });
   }
 
-  setCity(city) {
-    this.city = city.toUpperCase();
-    document.querySelectorAll('[data-order-city]').forEach(b => {
-      if (b.getAttribute('data-order-city').toUpperCase() === this.city) {
-        b.classList.add('active');
-      } else {
-        b.classList.remove('active');
-      }
-    });
-    this.saveToStorage();
-    this.render();
-    this.showToast(`Ciudad seleccionada: ${this.city}`);
-  }
-
   setMode(mode) {
     this.mode = mode.toUpperCase();
-    document.querySelectorAll('[data-order-mode]').forEach(b => {
-      if (b.getAttribute('data-order-mode').toUpperCase() === this.mode) {
-        b.classList.add('active');
-      } else {
-        b.classList.remove('active');
-      }
-    });
     this.saveToStorage();
     this.render();
-    this.showToast(`Modalidad: ${this.mode}`);
   }
 
   addItem(item, quantity = 1, notes = '') {
@@ -95,7 +61,9 @@ class CuatroParedesCart {
     } else {
       this.items.push({
         id: item.id,
-        name: item.name,
+        name: item.name,       // completo: es lo que viaja en el mensaje del pedido
+        title: item.title,     // solo para mostrar en el panel
+        detail: item.detail,
         price: item.price,
         image: item.image,
         quantity: quantity,
@@ -105,13 +73,8 @@ class CuatroParedesCart {
 
     this.saveToStorage();
     this.render();
-    this.showToast(`¡${item.name} agregado al pedido!`);
-
-    // Animación de rebote en el botón del carrito
-    if (this.cartTriggerBtn) {
-      this.cartTriggerBtn.classList.add('pulse-bounce');
-      setTimeout(() => this.cartTriggerBtn.classList.remove('pulse-bounce'), 600);
-    }
+    this.showToast(`En tu pedido: ${item.name}`);
+    document.dispatchEvent(new CustomEvent('cp:agregado', { detail: item }));
   }
 
   removeItem(id) {
@@ -163,9 +126,11 @@ class CuatroParedesCart {
 
   openCart() {
     this.prefillCustomer();
+    this.setOrderStatus('');
     if (this.cartDrawer) this.cartDrawer.classList.add('open');
     if (this.cartBackdrop) this.cartBackdrop.classList.add('open');
     document.body.style.overflow = 'hidden';
+    if (this.cartCloseBtn) this.cartCloseBtn.focus({ preventScroll: true });
   }
 
   closeCart() {
@@ -177,38 +142,50 @@ class CuatroParedesCart {
   render() {
     const totalCount = this.items.reduce((sum, item) => sum + item.quantity, 0);
 
-    if (this.cartBadge) {
-      this.cartBadge.textContent = totalCount;
-      this.cartBadge.style.display = totalCount > 0 ? 'flex' : 'none';
-    }
+    document.querySelectorAll('[data-order-label]').forEach(label => {
+      const short = label.hasAttribute('data-short');
+      if (totalCount) label.textContent = `VER PEDIDO (${totalCount})`;
+      else label.textContent = short ? 'PEDIR' : 'HACER PEDIDO';
+    });
 
     if (!this.cartItemsList) return;
 
     if (this.items.length === 0) {
       if (this.emptyCartState) this.emptyCartState.style.display = 'block';
       if (this.cartSummaryBlock) this.cartSummaryBlock.style.display = 'none';
+      if (this.cartFormBlock) this.cartFormBlock.hidden = true;
       this.cartItemsList.innerHTML = '';
       return;
     }
 
     if (this.emptyCartState) this.emptyCartState.style.display = 'none';
     if (this.cartSummaryBlock) this.cartSummaryBlock.style.display = 'block';
+    if (this.cartFormBlock) this.cartFormBlock.hidden = false;
+
+    const isDelivery = this.mode === 'DOMICILIO';
+    document.querySelectorAll('[data-order-mode]').forEach(b => {
+      const active = b.getAttribute('data-order-mode') === this.mode;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    document.getElementById('addressField').hidden = !isDelivery;
+    document.getElementById('cartDeliveryLine').hidden = !isDelivery;
 
     this.cartItemsList.innerHTML = this.items.map(item => `
       <div class="cart-item-row" data-id="${item.id}">
-        <img src="${item.image}" alt="${item.name}" class="cart-item-thumb">
+        <img src="${item.image}" alt="" class="cart-item-thumb${/\/icon-/.test(item.image) ? ' cart-item-thumb--icon' : ''}">
         <div class="cart-item-info">
-          <div class="cart-item-title">${item.name}</div>
-          <div class="cart-item-unit-price">${this.formatMoney(item.price)}</div>
+          <div class="cart-item-title">${item.title || item.name}</div>
+          ${item.detail ? `<div class="cart-item-detail">${item.detail}</div>` : ''}
           <div class="cart-item-controls">
-            <button class="qty-btn" onclick="cpCart.updateQuantity('${item.id}', -1)">−</button>
+            <button class="qty-btn" onclick="cpCart.updateQuantity('${item.id}', -1)" aria-label="Quitar una">−</button>
             <span class="qty-val">${item.quantity}</span>
-            <button class="qty-btn" onclick="cpCart.updateQuantity('${item.id}', 1)">+</button>
+            <button class="qty-btn" onclick="cpCart.updateQuantity('${item.id}', 1)" aria-label="Agregar una">+</button>
           </div>
         </div>
         <div class="cart-item-right">
           <span class="cart-item-subtotal">${this.formatMoney(item.price * item.quantity)}</span>
-          <button class="cart-item-del" onclick="cpCart.removeItem('${item.id}')" title="Eliminar">&times;</button>
+          <button class="cart-item-del" onclick="cpCart.removeItem('${item.id}')" aria-label="Eliminar ${item.name}">Quitar</button>
         </div>
       </div>
     `).join('');
@@ -219,7 +196,7 @@ class CuatroParedesCart {
 
     if (this.cartSubtotalElem) this.cartSubtotalElem.textContent = this.formatMoney(subtotal);
     if (this.cartDeliveryFeeElem) {
-      this.cartDeliveryFeeElem.textContent = (this.mode === 'DOMICILIO') ? this.formatMoney(fee) : 'GRATIS (Recoger)';
+      this.cartDeliveryFeeElem.textContent = this.formatMoney(fee);
     }
     if (this.cartTotalElem) this.cartTotalElem.textContent = this.formatMoney(total);
   }
@@ -281,6 +258,7 @@ class CuatroParedesCart {
 
     this.closeCart();
     this.showToast('¡Pedido enviado! Te respondemos por el chat.');
+    document.dispatchEvent(new CustomEvent('cp:enviado'));
   }
 
   // Mensaje fijo bajo el botón de enviar. Con fallbackUrl, ofrece enviar el
@@ -376,7 +354,7 @@ class CuatroParedesCart {
 let cpCart;
 document.addEventListener('DOMContentLoaded', () => {
   cpCart = new CuatroParedesCart();
-  // `let` a nivel de script no crea una propiedad en window, y app.js /
-  // season-archive.js consultan window.cpCart antes de formatear precios.
+  // `let` a nivel de script no crea una propiedad en window, y app.js lo
+  // consulta como window.cpCart.
   window.cpCart = cpCart;
 });
