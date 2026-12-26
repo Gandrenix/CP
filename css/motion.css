@@ -56,6 +56,14 @@ html.intro #intro {
 
 html.motion.intro .hero-title .tall-ln > span { animation-play-state: paused !important; }
 
+/* Las manos suben con la burger y quedan respirando */
+.motion .hero-hold { animation: manos-suben 0.95s 0.2s cubic-bezier(0.2, 1.25, 0.35, 1) both, manos-respiran 5.5s 1.3s ease-in-out infinite; }
+.motion.intro .hero-hold { animation-play-state: paused; }
+.motion .hero-bite span { animation: pegatina 2.6s steps(2) infinite; }
+@keyframes manos-suben { from { transform: translateY(85%) rotate(5deg); } }
+@keyframes manos-respiran { 50% { transform: translateY(-1.1%) rotate(-0.5deg); } }
+@keyframes pegatina { 0% { transform: rotate(-9deg) scaleY(1.6); } 100% { transform: rotate(-3deg) scaleY(1.6); } }
+
 /* ------------------------------------------------------------------------
    2. Titular: cada letra es carne en la plancha. El cursor (o un toque) la
    aplasta y rebota.

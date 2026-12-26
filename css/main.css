@@ -162,7 +162,7 @@ html:not(.motion) { scroll-behavior: auto; }
 /* --------------------------------------------------------------------------
    Inicio
    -------------------------------------------------------------------------- */
-.hero { background: var(--cp-red); color: var(--cp-cream); }
+.hero { position: relative; background: var(--cp-red); color: var(--cp-cream); overflow: hidden; overflow: clip; }
 
 .hero-grid {
   display: grid;
@@ -178,8 +178,28 @@ html:not(.motion) { scroll-behavior: auto; }
 .hero-lead { font-size: clamp(1rem, 1.3vw, 1.15rem); font-weight: 500; margin: clamp(14px, 1.6vw, 22px) 0 clamp(22px, 2.4vw, 32px); }
 .hero-copy .btn { min-width: 176px; }
 
-.hero-photo img { width: 100%; aspect-ratio: 1148 / 832; object-fit: cover; }
-.hero-photo figcaption { display: flex; justify-content: space-between; gap: 16px; padding-top: 10px; font-size: 0.8125rem; font-weight: 700; }
+/* La foto en capas: el local queda dentro del marco; las manos entran desde el
+   borde de abajo de la portada, como si fueran las de quien mira. */
+.hero-photo { position: relative; perspective: 1100px; }
+.hero-photo figcaption { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; font-size: 0.8125rem; font-weight: 700; }
+.hero-frame { position: relative; aspect-ratio: 1 / 0.86; overflow: hidden; background: #D9D9DB; }
+.hero-plane { position: absolute; left: -5%; top: -9%; width: 110%; aspect-ratio: 1024 / 1180; }
+.hero-plane img { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+/* Posición de cada recorte dentro de la foto original (1066 px de ancho) */
+.hero-plane .hero-mesa { left: 35.65%; top: 11.4%; width: 43.15%; }
+.hero-plane .hero-sombra { left: -12%; top: 50%; width: 104%; }
+.hero-hands { --drop: 27%; position: absolute; z-index: 1; left: 50%; bottom: 0; width: 146%; margin-left: -70%; transform: translateY(var(--drop)); }
+.hero-hands { pointer-events: none; }
+.hero-hold img { display: block; width: 100%; height: auto; }
+.hero-hold img[hidden], .hero-bite[hidden] { display: none; }
+.hero-spot { position: absolute; left: 28%; top: 9%; width: 40%; height: 47%; border-radius: 45%; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.hero-bite {
+  position: absolute; z-index: 2; left: -8%; top: 11%; display: grid; place-items: center; width: clamp(104px, 23%, 148px); aspect-ratio: 1;
+  background: var(--cp-blue); color: var(--cp-red);
+  clip-path: polygon(50% 0, 59% 15%, 73% 5%, 75% 22%, 92% 20%, 86% 36%, 100% 44%, 88% 55%, 97% 70%, 80% 72%, 79% 90%, 63% 83%, 53% 100%, 42% 85%, 26% 94%, 23% 77%, 5% 76%, 13% 60%, 0 49%, 14% 39%, 6% 23%, 24% 23%, 28% 6%, 42% 16%);
+}
+.hero-bite span { font-weight: 700; font-size: clamp(0.85rem, 1.25vw, 1.06rem); line-height: 1; text-align: center; transform: rotate(-9deg) scaleY(1.6); }
+.miga { position: absolute; left: 0; top: 0; width: 9px; height: 7px; border-radius: 40%; background: #D9923F; pointer-events: none; }
 
 .strip { border-bottom: var(--line); color: var(--cp-red-dark); font-size: 0.8125rem; font-weight: 700; }
 
@@ -283,6 +303,7 @@ html:not(.motion) { scroll-behavior: auto; }
   .hero-grid, .world-grid, .casas-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-grid { gap: 28px; padding-top: 24px; padding-bottom: 20px; }
   .hero-title { font-size: min(15.2vw, 7rem); }
+  .hero-bite { left: -4%; top: 17%; }
   .hero-copy .btn { width: 100%; min-height: 54px; }
 
   .section-title { font-size: min(10vw, 4.2rem); }

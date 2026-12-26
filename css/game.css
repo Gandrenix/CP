@@ -1,240 +1,71 @@
 /* ==========================================================================
-   CP BURGER BREAKER - Estilos del minijuego (modal "Juegos" de CP World)
+   CP BURGER BREAKER - Modal del minijuego. En computador: comanda a un lado y
+   el cuarto al otro. En celular ocupa toda la pantalla y la comanda va arriba.
    ========================================================================== */
-
-.cp-modal-content--game {
-  max-width: 460px;
-  padding: 24px;
-  text-align: center;
+#arcadeModal .cp-modal-content--game {
+  display: grid; grid-template-columns: 232px auto; width: auto; max-width: none; max-height: none;
+  height: min(860px, calc(100vh - 40px)); height: min(860px, calc(100dvh - 40px)); padding: 0; overflow: hidden; background: var(--cp-red);
 }
+.game-stage { position: relative; height: min(860px, calc(100vh - 40px)); height: min(860px, calc(100dvh - 40px)); aspect-ratio: 0.62; display: grid; justify-content: center; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: var(--cp-cream); }
+.game-stage canvas { display: block; }
+.cp-modal-content--game.is-playing .game-stage { cursor: none; }
+.cp-modal-content--game .modal-close-trigger { background: var(--cp-red); color: var(--cp-cream); top: 0; right: auto; left: 0; }
+.cp-modal-content--game .modal-close-trigger:hover { color: var(--cp-cream); background: var(--cp-red-dark); }
 
-.game-title {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  color: var(--cp-red);
-  letter-spacing: 0.5px;
-  margin-bottom: 14px;
-}
+/* La comanda */
+.game-ticket { display: flex; flex-direction: column; gap: 16px; padding: 56px 18px 18px; color: var(--cp-cream); min-height: 0; }
+.game-title { font-size: 1.75rem; line-height: 1; font-weight: 700; transform: scaleY(1.5); transform-origin: 0 0; margin-bottom: 26px; }
+.game-order { background: var(--cp-cream); color: var(--cp-text); padding: 14px 14px 20px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 91.6% 100%, 83.3% calc(100% - 7px), 75% 100%, 66.6% calc(100% - 7px), 58.3% 100%, 50% calc(100% - 7px), 41.6% 100%, 33.3% calc(100% - 7px), 25% 100%, 16.6% calc(100% - 7px), 8.3% 100%, 0 calc(100% - 7px)); }
+.game-order p { font-size: 0.75rem; font-weight: 500; }
+.game-order strong { display: block; font-size: 1.2rem; color: var(--cp-red); padding-bottom: 8px; border-bottom: 2px dashed var(--cp-text); }
+.game-order ol { list-style: none; margin: 0; padding: 6px 0 0; }
+.game-order li { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 10px; min-height: 26px; font-size: 0.8125rem; font-weight: 500; }
+.game-order li i { display: block; width: 100%; aspect-ratio: 560 / var(--h); background: url('../assets/img/capas_burger.webp') 0 calc(var(--o) / (829 - var(--h)) * 100%) / 100% auto no-repeat; opacity: 0.28; filter: grayscale(1); }
+.game-order li.is-on i { opacity: 1; filter: none; }
+.game-order li.is-on span { font-weight: 700; color: var(--cp-red-dark); text-decoration: line-through; text-decoration-thickness: 2px; }
+.motion .game-order li.is-on i { animation: capa-lista 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+@keyframes capa-lista { from { transform: scale(1.5) rotate(-8deg); } }
 
-.game-shell {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  background-color: #111111;
-  border: 2px solid var(--cp-red);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
+.game-nums { display: grid; gap: 6px; margin: 0; }
+.game-nums div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.game-nums dt { font-size: 0.75rem; font-weight: 500; }
+.game-nums dd { margin: 0; font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.game-lives { display: flex; gap: 4px; }
+.game-lives i { width: 19px; height: 19px; background: var(--cp-cream); -webkit-mask: url('../assets/img/icon-smiley.svg') center / contain no-repeat; mask: url('../assets/img/icon-smiley.svg') center / contain no-repeat; }
+.game-btns { display: grid; gap: 8px; margin-top: auto; }
+.game-btns button { min-height: 44px; border: 2px solid var(--cp-cream); color: var(--cp-cream); font-size: 0.8125rem; font-weight: 700; }
+.game-btns i { display: none; font-style: normal; }
+.game-btns button:hover { background: var(--cp-cream); color: var(--cp-red-dark); }
 
-/* En pantalla completa, el shell ocupa toda la ventana y el canvas-wrap
-   (flex:1) crece para llenar el espacio que deja el HUD. */
-.game-shell:fullscreen,
-.game-shell:-webkit-full-screen {
-  width: 100vw;
-  height: 100vh;
-  border: none;
-  border-radius: 0;
-  background-color: #111111;
-}
+/* Inicio, pausa y final */
+.game-msg { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px; text-align: center; background: rgba(255, 16, 17, 0.94); color: var(--cp-cream); }
+.game-msg[hidden] { display: none; }
+.game-msg h3 { font-size: clamp(1.7rem, 7.4vw, 2.35rem); line-height: 1; font-weight: 700; transform: scaleY(1.6); margin: 24px 0 30px; }
+.game-msg p { max-width: 30ch; font-size: 0.95rem; font-weight: 500; line-height: 1.45; }
+.game-msg p b { font-size: 1.15rem; }
+.game-msg .btn { min-width: 220px; min-height: 52px; }
+.game-msg .btn[hidden] { display: none; }
 
-.game-hud-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
-  background-color: rgba(238, 40, 47, 0.08);
-  border-bottom: 1px solid rgba(238, 40, 47, 0.25);
-}
-
-.game-hud-block {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.1;
-}
-
-.game-hud-block--center {
-  align-items: center;
-  flex: 1;
-}
-
-.game-hud-label {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 1px;
-  color: var(--cp-muted-light);
-}
-
-.game-hud-value {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  color: var(--cp-cream);
-}
-
-.game-hud-combo {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--cp-teal);
-  opacity: 0;
-  transform: translateY(-2px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.game-hud-combo.is-active {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.game-hud-lives {
-  display: flex;
-  gap: 5px;
-}
-
-.game-hud-life {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background-color: var(--cp-red);
-  box-shadow: 0 0 0 1.5px rgba(255, 248, 233, 0.4);
-}
-
-.game-boss-bar-wrap {
-  padding: 8px 14px 10px;
-  background-color: rgba(0, 0, 0, 0.4);
-}
-
-.game-boss-name {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 1px;
-  color: var(--cp-cream);
-  margin-bottom: 4px;
-}
-
-.game-boss-bar-track {
-  width: 100%;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-}
-
-.game-boss-bar-fill {
-  height: 100%;
-  width: 100%;
-  background-color: var(--cp-red);
-  transition: width 0.15s ease;
-}
-
-.game-canvas-wrap {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #111111;
-}
-
-#arcadeCanvas {
-  display: block;
-  touch-action: none;
-  cursor: crosshair;
-}
-
-.game-message {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 24px;
-  text-align: center;
-  background-color: rgba(17, 17, 17, 0.88);
-  cursor: pointer;
-}
-
-/* display solo cuando NO tiene [hidden]: si se pone fijo en .game-message,
-   le gana en especificidad al "display:none" que el navegador aplica por
-   el atributo hidden, y el overlay queda pegado en pantalla para siempre. */
-.game-message:not([hidden]) {
-  display: flex;
-}
-
-.game-message h4 {
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  color: var(--cp-red);
-  letter-spacing: 0.5px;
-  line-height: 1.05;
-}
-
-.game-message p {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--cp-cream);
-  max-width: 280px;
-  line-height: 1.5;
-}
-
-.game-message--tap p::after {
-  content: '';
-}
-
-.game-controls {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 6;
-  display: flex;
-  gap: 8px;
-}
-
-.game-icon-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background-color: rgba(17, 17, 17, 0.55);
-  border: 1px solid rgba(255, 248, 233, 0.3);
-  color: var(--cp-cream);
-  font-size: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.game-icon-btn:hover {
-  background-color: var(--cp-red);
-  border-color: var(--cp-red);
-}
-
-.game-primary-btn {
-  margin-top: 16px;
-  width: 100%;
-  justify-content: center;
-}
-
-.game-hint {
-  margin-top: 10px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--cp-muted);
-  line-height: 1.4;
-}
-
-@media (max-width: 480px) {
-  .cp-modal-content--game {
-    padding: 16px;
-    max-width: 100%;
-  }
-
-  .game-hud-value {
-    font-size: 1.2rem;
-  }
+@media (max-width: 720px) {
+  #arcadeModal { padding: 0; }
+  #arcadeModal .cp-modal-content--game { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); width: 100%; height: 100vh; height: 100dvh; padding: 0; }
+  .game-stage { height: auto; aspect-ratio: auto; min-height: 0; }
+  .game-ticket { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: calc(6px + env(safe-area-inset-top)) 12px 8px 50px; align-items: center; }
+  .game-title, .game-order p, .game-nums dt, .game-best { display: none !important; }
+  .game-order { grid-column: 1; grid-row: 1 / 3; min-width: 0; padding: 7px 8px 7px; clip-path: none; }
+  .game-nums, .game-btns { grid-column: 2; }
+  .game-order strong { font-size: 0.875rem; padding: 0; border: 0; }
+  .game-order ol { display: flex; gap: 3px; padding: 4px 0 0; }
+  .game-order li { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 0; height: 24px; flex: 1 1 0; min-width: 0; max-width: 46px; padding: 0 3px; background: var(--cp-cream-dark); }
+  .game-order li.is-on { background: var(--cp-blue); }
+  .game-order li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .game-nums { display: flex; justify-content: flex-end; gap: 10px; }
+  .game-nums dd { font-size: 1.05rem; }
+  .game-lives i { width: 16px; height: 16px; }
+  .game-btns { display: flex; gap: 6px; margin: 0; justify-content: flex-end; }
+  .game-btns span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .game-btns i { display: block; font-size: 1rem; }
+  .game-btns button { width: 44px; min-height: 36px; border-width: 1.5px; }
+  .game-btns .is-off { opacity: 0.55; text-decoration: line-through; }
+  .cp-modal-content--game .modal-close-trigger { top: calc(12px + env(safe-area-inset-top)); left: 3px; }
 }

@@ -316,14 +316,7 @@ function loadArcadeScripts() {
 function startArcadeInstance() {
   // Pudieron cerrar el modal mientras cargaban los archivos
   if (cpArcadeInstance || !document.getElementById('arcadeModal').classList.contains('open')) return;
-  const canvas = document.getElementById('arcadeCanvas');
-  const shell = document.getElementById('gameShell');
-  const canvasWrap = document.querySelector('.game-canvas-wrap');
-  if (!window.CPGame || !window.CPGame.BurgerBreaker) return;
-
-  cpArcadeInstance = new window.CPGame.BurgerBreaker({
-    canvas, canvasWrap, shell, hudRoot: shell, primaryBtn: document.getElementById('startArcadeBtn')
-  });
+  cpArcadeInstance = new window.CPGame.BurgerBreaker(document.getElementById('gameShell'));
 }
 
 function destroyArcadeInstance() {

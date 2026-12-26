@@ -25,7 +25,7 @@
   const sheet = new Image();
   sheet.src = 'assets/img/capas_burger.webp';
   const hero = new Image();
-  hero.src = 'assets/img/azul_maple_hero.webp';
+  hero.src = 'assets/img/hero_manos_1.webp';
   const jobs = [
     document.fonts ? document.fonts.load('700 1em Supply') : null,
     hero.decode().catch(() => {}),

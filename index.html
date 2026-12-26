@@ -21,7 +21,8 @@
   </script>
 
   <link rel="preload" href="assets/fonts/Supply-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/img/azul_maple_hero.webp" as="image">
+  <link rel="preload" href="assets/img/hero_manos_1.webp" as="image">
+  <link rel="preload" href="assets/img/hero_fondo.webp" as="image">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/game.css">
@@ -94,8 +95,17 @@
         </div>
 
         <figure class="hero-photo">
-          <img src="assets/img/azul_maple_hero.webp" width="1148" height="832" alt="Dos manos sostienen una burger Azul Maple con queso derretido y cebolla caramelizada" fetchpriority="high">
+          <!-- La foto va en capas (js/hero.js): local, mesa, sombra y las manos por fuera del marco -->
           <figcaption><span>AZUL MAPLE</span><span>EXPERIMENTO #2</span></figcaption>
+          <div class="hero-frame">
+            <div class="hero-plane" data-depth="-0.35"><img src="assets/img/hero_fondo.webp" width="1024" height="1180" alt=""></div>
+            <div class="hero-plane" data-depth="0.12"><img class="hero-mesa" src="assets/img/hero_mesa.webp" width="460" height="680" alt=""></div>
+            <div class="hero-plane" data-depth="0.45"><img class="hero-sombra" src="assets/img/hero_sombra.webp" width="300" height="200" alt=""></div>
+          </div>
+          <div class="hero-hands" data-depth="1">
+            <div class="hero-hold"><img src="assets/img/hero_manos_1.webp" width="1400" height="933" alt="Dos manos sostienen una burger Azul Maple con queso derretido y cebolla caramelizada" fetchpriority="high"></div>
+          </div>
+          <button type="button" class="hero-bite" id="heroBite" data-depth="1.5"><span>MUÉRDELA</span></button>
         </figure>
       </div>
     </section>
@@ -272,47 +282,34 @@
   </div>
 
   <div class="cp-modal" id="arcadeModal" role="dialog" aria-modal="true" aria-labelledby="arcadeTitle">
-    <div class="cp-modal-content cp-modal-content--game">
-      <button type="button" class="modal-close-trigger" aria-label="Cerrar">&times;</button>
-      <h2 class="game-title" id="arcadeTitle">CP BURGER BREAKER</h2>
-
-      <div class="game-shell" id="gameShell">
-        <div class="game-hud-top">
-          <div class="game-hud-block">
-            <span class="game-hud-label">PUNTOS</span>
-            <span class="game-hud-value" data-hud="score">0</span>
-          </div>
-          <div class="game-hud-block game-hud-block--center">
-            <span class="game-hud-label" data-hud="level"></span>
-            <span class="game-hud-combo" data-hud="combo"></span>
-          </div>
-          <div class="game-hud-lives" data-hud="lives" aria-label="Vidas"></div>
+    <div class="cp-modal-content cp-modal-content--game" id="gameShell">
+      <aside class="game-ticket">
+        <h2 class="game-title" id="arcadeTitle">CP BURGER<br>BREAKER</h2>
+        <div class="game-order">
+          <p>COMANDA</p>
+          <strong data-hud="order"></strong>
+          <ol data-hud="layers"></ol>
         </div>
-
-        <div class="game-boss-bar-wrap" data-hud="boss-bar-wrap" hidden>
-          <span class="game-boss-name" data-hud="boss-name"></span>
-          <div class="game-boss-bar-track">
-            <div class="game-boss-bar-fill" data-hud="boss-bar-fill"></div>
-          </div>
+        <dl class="game-nums">
+          <div><dt>PUNTOS</dt><dd data-hud="score">0</dd></div>
+          <div class="game-best"><dt>MEJOR TURNO</dt><dd data-hud="best">0</dd></div>
+          <div><dt>VIDAS</dt><dd class="game-lives" data-hud="lives" role="img"></dd></div>
+        </dl>
+        <div class="game-btns">
+          <button type="button" data-hud="pause"><span>PAUSA</span><i aria-hidden="true">II</i></button>
+          <button type="button" data-hud="mute"><span></span><i aria-hidden="true">♪</i></button>
         </div>
-
-        <div class="game-canvas-wrap">
-          <canvas id="arcadeCanvas"></canvas>
-        </div>
-
-        <div class="game-message" data-hud="message" hidden>
-          <h4 data-hud="message-title"></h4>
-          <p data-hud="message-sub"></p>
-        </div>
-
-        <div class="game-controls">
-          <button class="game-icon-btn" data-hud="mute-btn" aria-label="Silenciar sonido">🔊</button>
-          <button class="game-icon-btn" data-hud="fullscreen-btn" aria-label="Pantalla completa">⛶</button>
+      </aside>
+      <div class="game-stage">
+        <canvas id="arcadeCanvas" role="img" aria-label="Tablero de CP Burger Breaker"></canvas>
+        <div class="game-msg" data-hud="message">
+          <h3 data-hud="title">CARGANDO</h3>
+          <p data-hud="sub"></p>
+          <button type="button" class="btn btn-black" data-hud="main">JUGAR</button>
+          <button type="button" class="btn btn-white" data-hud="menu" hidden>PEDIR UNA DE VERDAD</button>
         </div>
       </div>
-
-      <button type="button" class="btn btn-red game-primary-btn" id="startArcadeBtn">COMENZAR JUEGO</button>
-      <p class="game-hint">Mouse, flechas o el dedo mueven la bandeja &bull; Espacio o toca para lanzar</p>
+      <button type="button" class="modal-close-trigger" aria-label="Cerrar">&times;</button>
     </div>
   </div>
 
@@ -358,6 +355,7 @@
   <script src="js/store-map.js"></script>
   <script src="js/muro.js"></script>
   <script src="js/motion.js"></script>
+  <script src="js/hero.js"></script>
 
   <!-- Tres versiones del mismo trazo: al alternarlas, el afiche tiembla como dibujo a mano -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -370,11 +368,9 @@
   <script>
     window.CP_GAME_SCRIPTS = [
       'js/game/levels.js',
-      'js/game/entities.js',
-      'js/game/input.js',
-      'js/game/engine.js',
       'js/game/audio.js',
-      'js/game/hud.js',
+      'js/game/input.js',
+      'js/game/art.js',
       'js/game/game.js'
     ];
   </script>

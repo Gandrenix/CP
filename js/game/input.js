@@ -1,100 +1,64 @@
-// CP Burger Breaker - Entrada unificada.
-// El resto del juego nunca lee eventos de mouse/touch/teclado directamente;
-// solo consulta input.paddleTarget (0-1, posición horizontal normalizada)
-// y se suscribe a input.on('launch' | 'pause').
-
+// CP Burger Breaker - Control. Con mouse la bandeja sigue al cursor. Con el
+// dedo se arrastra desde cualquier parte: así la mano no tapa la jugada.
 window.CPGame = window.CPGame || {};
 
 (function () {
-  'use strict';
+  class Input {
+    constructor(area, { onTap, onPause }) {
+      this.area = area;
+      this.x = 200;             // posición pedida, en unidades del juego
+      this.scale = 1;           // píxeles por unidad; lo actualiza el juego
+      this.keys = new Set();
+      this.finger = null;
+      const off = new AbortController();
+      this.off = off;
+      const opt = { signal: off.signal };
 
-  class InputManager {
-    constructor(canvas) {
-      this.canvas = canvas;
-      this.paddleTarget = 0.5; // 0..1, normalizado al ancho lógico
-      this._listeners = { launch: [], pause: [] };
-      this._keysDown = new Set();
-      this._bound = {};
-      this._attach();
-    }
+      area.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        if (e.pointerType === 'mouse') this.follow(e);
+        else {
+          this.finger = { id: e.pointerId, x: e.clientX };
+          area.setPointerCapture(e.pointerId);
+        }
+        onTap();
+      }, opt);
+      area.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse') return this.follow(e);
+        if (!this.finger || this.finger.id !== e.pointerId) return;
+        this.x += (e.clientX - this.finger.x) / this.scale * 1.35;
+        this.finger.x = e.clientX;
+      }, opt);
+      const drop = (e) => { if (this.finger && this.finger.id === e.pointerId) this.finger = null; };
+      area.addEventListener('pointerup', drop, opt);
+      area.addEventListener('pointercancel', drop, opt);
+      area.addEventListener('contextmenu', (e) => e.preventDefault(), opt);
 
-    on(event, cb) {
-      if (this._listeners[event]) this._listeners[event].push(cb);
-    }
-
-    _emit(event) {
-      (this._listeners[event] || []).forEach(cb => cb());
-    }
-
-    _normalizedXFromClientX(clientX) {
-      const rect = this.canvas.getBoundingClientRect();
-      const ratio = (clientX - rect.left) / rect.width;
-      return Math.min(1, Math.max(0, ratio));
-    }
-
-    _attach() {
-      const canvas = this.canvas;
-
-      this._bound.mousemove = (e) => {
-        this.paddleTarget = this._normalizedXFromClientX(e.clientX);
-      };
-      this._bound.mousedown = () => this._emit('launch');
-
-      this._bound.touchmove = (e) => {
-        if (e.touches.length > 0) {
-          this.paddleTarget = this._normalizedXFromClientX(e.touches[0].clientX);
+      addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        if (['arrowleft', 'arrowright', ' ', 'arrowup'].includes(k)) {
+          if (e.target.closest && e.target.closest('button') && k === ' ') return;
           e.preventDefault();
         }
-      };
-      this._bound.touchstart = (e) => {
-        if (e.touches.length > 0) {
-          this.paddleTarget = this._normalizedXFromClientX(e.touches[0].clientX);
-        }
-        this._emit('launch');
-        e.preventDefault();
-      };
-
-      this._bound.keydown = (e) => {
-        this._keysDown.add(e.key);
-        if (e.key === ' ' || e.key === 'ArrowUp') {
-          this._emit('launch');
-          e.preventDefault();
-        }
-        if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
-          this._emit('pause');
-        }
-      };
-      this._bound.keyup = (e) => this._keysDown.delete(e.key);
-
-      canvas.addEventListener('mousemove', this._bound.mousemove);
-      canvas.addEventListener('mousedown', this._bound.mousedown);
-      canvas.addEventListener('touchmove', this._bound.touchmove, { passive: false });
-      canvas.addEventListener('touchstart', this._bound.touchstart, { passive: false });
-      window.addEventListener('keydown', this._bound.keydown);
-      window.addEventListener('keyup', this._bound.keyup);
+        this.keys.add(k);
+        if (e.repeat) return;
+        if (k === ' ' || k === 'arrowup' || k === 'enter') { if (!(e.target.closest && e.target.closest('button') && k === 'enter')) onTap(); }
+        if (k === 'p') onPause();
+      }, opt);
+      addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()), opt);
+      addEventListener('blur', () => { this.keys.clear(); onPause(true); }, opt);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) onPause(true); }, opt);
     }
 
-    // Teclado: mueve el objetivo de forma continua mientras la flecha esté
-    // presionada (independiente del framerate, se llama desde el loop).
-    updateKeyboard(dt, normalizedStep) {
-      if (this._keysDown.has('ArrowLeft') || this._keysDown.has('a') || this._keysDown.has('A')) {
-        this.paddleTarget = Math.max(0, this.paddleTarget - normalizedStep * dt);
-      }
-      if (this._keysDown.has('ArrowRight') || this._keysDown.has('d') || this._keysDown.has('D')) {
-        this.paddleTarget = Math.min(1, this.paddleTarget + normalizedStep * dt);
-      }
+    follow(e) { this.x = (e.clientX - this.area.getBoundingClientRect().left) / this.scale; }
+
+    step(dt, min, max) {
+      const dir = (this.keys.has('arrowright') || this.keys.has('d') ? 1 : 0) - (this.keys.has('arrowleft') || this.keys.has('a') ? 1 : 0);
+      this.x = Math.max(min, Math.min(max, this.x + dir * 560 * dt));
     }
 
-    destroy() {
-      const canvas = this.canvas;
-      canvas.removeEventListener('mousemove', this._bound.mousemove);
-      canvas.removeEventListener('mousedown', this._bound.mousedown);
-      canvas.removeEventListener('touchmove', this._bound.touchmove);
-      canvas.removeEventListener('touchstart', this._bound.touchstart);
-      window.removeEventListener('keydown', this._bound.keydown);
-      window.removeEventListener('keyup', this._bound.keyup);
-    }
+    destroy() { this.off.abort(); }
   }
 
-  window.CPGame.InputManager = InputManager;
+  window.CPGame.Input = Input;
 })();
