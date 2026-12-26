@@ -28,14 +28,14 @@ window.CPGame = window.CPGame || {};
   };
 
   const LEVELS = [
-    { name: 'PARED 1', speed: 460, rows: [
+    { name: 'PARED 1', song: 'cumbia', speed: 460, rows: [
       'bbrrrrbb',
       'rbrbrbrb',
       'bibrrbib',
       'rrbiibrr',
       'brbrrbrb'
     ] },
-    { name: 'PARED 2', sub: 'Sonríe.', speed: 470, rows: [
+    { name: 'PARED 2', song: 'funk', sub: 'Sonríe.', speed: 470, rows: [
       '..rrrrrrr..',
       '.rrrrrrrrr.',
       'rrkkrrrkkrr',
@@ -44,10 +44,10 @@ window.CPGame = window.CPGame || {};
       '.rrkkkkkrr.',
       '..rirrrir..'
     ] },
-    { name: 'BURGER DEALER', sub: 'Vende burgers por debajo de la mesa.', speed: 470,
+    { name: 'BURGER DEALER', song: 'dealer', sub: 'Vende burgers por debajo de la mesa.', speed: 470,
       boss: { hp: 14, move: 70, every: 2.1, shots: 1 },
       rows: ['', '', '', '', '', '', 'b.b.bib.b.b'] },
-    { name: 'PARED 3', sub: 'Se mueve.', speed: 485, slide: 26, rows: [
+    { name: 'PARED 3', song: 'surf', sub: 'Se mueve.', speed: 485, slide: 26, rows: [
       'bbbb...rrrr',
       'bi.....r..r',
       'b...k..rirr',
@@ -55,7 +55,7 @@ window.CPGame = window.CPGame || {};
       'bi.k...r...',
       'bbbb...r...'
     ] },
-    { name: 'PARED 4', sub: 'La del fondo.', speed: 495, rows: [
+    { name: 'PARED 4', song: 'fondo', sub: 'La del fondo.', speed: 495, rows: [
       '...ccccc...',
       '..ccicicc..',
       '.ccccccccc.',
@@ -65,7 +65,7 @@ window.CPGame = window.CPGame || {};
       'ccicccccicc',
       '.ccccccccc.'
     ] },
-    { name: 'EL JEFE', sub: 'El dueño del negocio redondo.', speed: 500,
+    { name: 'EL JEFE', song: 'jefe', sub: 'El dueño del negocio redondo.', speed: 500,
       boss: { hp: 24, move: 105, every: 1.9, shots: 3, chief: true },
       rows: ['', '', '', '', '', '', 'k.i.k.k.i.k', '.b.b.i.b.b.'] }
   ];

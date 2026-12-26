@@ -105,7 +105,6 @@ window.CPGame = window.CPGame || {};
       if (this.state === 'pause') { this.resume(); return; }
       this.reset();
       this.hideMessage();
-      this.sound.music(true);
       this.startLevel(0);
     }
 
@@ -129,7 +128,8 @@ window.CPGame = window.CPGame || {};
       } : null;
       this.balls = [this.newBall()];
       this.say(this.lap ? `${def.name} · TURNO ${this.lap + 1}` : def.name, 1.7, def.sub || '');
-      if (this.boss) this.sound.over(); else this.sound.power();
+      this.sound.enter(this.boss);
+      this.sound.music(def.song);
       this.paint();
     }
 
@@ -185,7 +185,7 @@ window.CPGame = window.CPGame || {};
     pause(force) {
       if (this.state === 'play') {
         this.state = 'pause';
-        this.sound.music(false);
+        this.sound.hush();
         this.message('PAUSA', 'La plancha sigue caliente.', 'SEGUIR', false);
       } else if (this.state === 'pause' && !force) this.resume();
     }
@@ -193,7 +193,7 @@ window.CPGame = window.CPGame || {};
     resume() {
       this.state = 'play';
       this.hideMessage();
-      this.sound.music(true);
+      this.sound.music(this.def.song);
     }
 
     speed() { return this.def.speed * this.pace * (1 + this.lap * 0.12) * (this.power.CALMA ? 0.62 : 1) * clamp(this.H / 660, 1, 1.22); }
@@ -229,6 +229,7 @@ window.CPGame = window.CPGame || {};
       this.moveTray(dt);
       for (const k in this.power) if ((this.power[k] -= dt) <= 0) { delete this.power[k]; if (k === 'CALMA') this.rescale(); }
       if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0;
+      this.sound.tempo(this.power.CALMA ? 0.85 : 1 + Math.min(this.combo, 30) * 0.004);   // la racha acelera la banda
       if (this.def.slide) { const o = Math.sin(this.t * 0.9) * this.def.slide; this.bricks.forEach(b => { b.x = b.x0 + o; }); }
       this.moveBalls(dt);
       this.moveDrops(dt);
@@ -415,11 +416,11 @@ window.CPGame = window.CPGame || {};
     catchLayer(d) {
       const i = this.need.indexOf(d.layer);
       this.tray.squash = 1;
-      if (i < 0 || this.ready) { this.gain(40, d.x, d.y, 'EXTRA'); this.sound.pick(2); return; }
+      if (i < 0 || this.ready) { this.gain(40, d.x, d.y, 'EXTRA'); this.sound.pick(d.layer); return; }
       this.need.splice(i, 1);
       this.stack.push(d.layer);
       this.gain(50, d.x, d.y - 10);
-      this.sound.pick(this.stack.length);
+      this.sound.pick(d.layer);
       this.buzz(12);
       if (!this.need.length) {
         this.stack.push('tapa');
@@ -433,7 +434,7 @@ window.CPGame = window.CPGame || {};
 
     catchPower(d) {
       const p = POWERS[d.power];
-      this.sound.power();
+      this.sound.power(d.power);
       this.cheer(p.shout);
       if (d.power === 'VIDA') { this.lives = Math.min(5, this.lives + 1); this.paint(); } else if (d.power === 'DOBLE') {
         [...this.balls].slice(0, 2).forEach(b => {
@@ -568,7 +569,7 @@ window.CPGame = window.CPGame || {};
 
     // Un ají tumba la última capa. No quita vida: quita trabajo hecho.
     sting(c) {
-      this.sound.burn();
+      this.sound.sting();
       this.buzz(40);
       this.shake = 6;
       this.tray.flash = 0.3;
@@ -605,7 +606,7 @@ window.CPGame = window.CPGame || {};
       this.paint();
       if (this.lives > 0) { this.balls = [this.newBall()]; this.power = {}; return; }
       this.state = 'over';
-      this.sound.music(false);
+      this.sound.hush();
       this.sound.over();
       const record = this.score > this.best.score;
       if (record) this.best.score = this.score;
@@ -621,7 +622,7 @@ window.CPGame = window.CPGame || {};
     burn(x) {
       this.heat = 1;
       this.shake = 8;
-      this.sound.burn();
+      this.sound.fall();
       this.buzz([30, 40, 60]);
       this.smoke(x, 16);
     }
@@ -629,7 +630,7 @@ window.CPGame = window.CPGame || {};
     addCombo() {
       this.combo += 1;
       this.comboT = 2.1;
-      if (CHEERS[this.combo]) { this.cheer(CHEERS[this.combo]); if (this.combo > 6) this.dropPower(rand(80, W - 80), 60); }
+      if (CHEERS[this.combo]) { this.cheer(CHEERS[this.combo]); this.sound.cheer(this.combo); if (this.combo > 6) this.dropPower(rand(80, W - 80), 60); }
     }
 
     gain(points, x, y, word) {

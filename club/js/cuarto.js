@@ -2,6 +2,9 @@
 (function (CP) {
   'use strict';
 
+  // Suena solo si la persona prendió el sonido del cuarto (lo conecta roomControls)
+  CP.sfx = () => {};
+
   const secrets = {
     AAAAAA: ['charge', '¡Más de 9000!', 'charge'],
     UUU: ['star', '¡Estrella del parche!', 'sparkle'],
@@ -20,33 +23,22 @@
     let movement;
     const at = { x: 0, y: 0 };   // dónde está parado Smiley, en píxeles del cuarto
 
-    function melody(notes) {
-      if (!audio || sound.getAttribute('aria-pressed') !== 'true') return;
-      notes.forEach((frequency, i) => {
-        const osc = audio.createOscillator();
-        const gain = audio.createGain();
-        const start = audio.currentTime + i * .115;
-        osc.type = i % 2 ? 'triangle' : 'square';
-        osc.frequency.value = frequency;
-        gain.gain.setValueAtTime(.0001, start);
-        gain.gain.exponentialRampToValueAtTime(.035, start + .012);
-        gain.gain.exponentialRampToValueAtTime(.0001, start + .11);
-        osc.connect(gain).connect(audio.destination);
-        osc.start(start);
-        osc.stop(start + .12);
-        osc.onended = () => { osc.disconnect(); gain.disconnect(); };
-      });
-    }
-    sound.onclick = async () => {
+    CP.sfx = (name, o) => { if (audio && sound.getAttribute('aria-pressed') === 'true') audio.play(name, o); };
+    sound.onclick = () => {
+      if (!window.CPSonido) { sound.textContent = 'Sonido no disponible'; return; }
       const enable = sound.getAttribute('aria-pressed') === 'false';
-      try {
-        if (enable) { audio ||= new AudioContext(); await audio.resume(); }
-        else await audio.suspend();
-        sound.setAttribute('aria-pressed', String(enable));
-        sound.textContent = enable ? 'Sonido activo' : 'Sonido apagado';
-        if (enable) melody([330, 495]);
-      } catch { sound.textContent = 'Sonido no disponible'; }
+      audio ||= new CPSonido();
+      audio.wake();
+      audio.mute(!enable);
+      if (enable) audio.music('ascensor', .32); else audio.hush();
+      sound.setAttribute('aria-pressed', String(enable));
+      sound.textContent = enable ? 'Sonido activo' : 'Sonido apagado';
+      setTimeout(() => CP.sfx('timbre2'), 250);
     };
+    document.addEventListener('visibilitychange', () => {
+      if (!audio || sound.getAttribute('aria-pressed') !== 'true') return;
+      if (document.hidden) audio.hush(); else audio.music('ascensor', .32);
+    });
 
     const banner = document.createElement('div');
     banner.className = 'room-banner';
@@ -78,6 +70,7 @@
       movement?.cancel();
       if (!combo) {
         state.sprite.play(key === 'A' ? 'jump' : 'stretch', { loop: false, onend: mood });
+        if (key === 'A') CP.sfx('boing', { rate: .9 + sequence.length * .08, vol: .7 }); else CP.sfx('pared', { rate: .8 + Math.random() * .4 });
         if (key !== 'A' && !CP.reduced()) {
           const dx = (key === 'R' ? 1 : key === 'L' ? -1 : 0) * 12 * state.k;
           const dy = (key === 'U' ? -8 : key === 'D' ? 3 : 0) * state.k;
@@ -99,7 +92,14 @@
       banner.hidden = false;
       document.querySelector('#game-status').textContent = label;
       state.sprite.play(pose, { loop: true });
-      melody(effect === 'star' ? [392, 587, 494, 784, 659, 523, 880] : [294, 392, 523]);
+      ({
+        charge: () => { CP.sfx('fuego'); CP.sfx('risa', { rate: .8, wait: .7 }); },
+        star: () => { CP.sfx('brillo'); CP.sfx('brillo', { rate: 1.3, wait: .5 }); },
+        gravity: () => { CP.sfx('cinta'); CP.sfx('boing', { rate: .7, wait: 1.1 }); },
+        comet: () => CP.sfx('meteoro'),
+        rain: () => [0, .5, 1, 1.6].forEach((wait, i) => CP.sfx('monedas', { wait, rate: 1 + i * .08 })),
+        feast: () => CP.sfx('mordisco')
+      })[effect]();
       endTimer = setTimeout(() => { reset(); mood(); }, 2800);
     }
     actor.onclick = () => input('A');
@@ -135,6 +135,8 @@
   // (izquierda, techo, derecha, piso) y debajo ya está el nuevo.
   // ------------------------------------------------------------------
   CP.remodel = async function (stage, from, to) {
+    CP.sfx('derrumbe', { vol: .7 });
+    CP.sfx('publico', { vol: .6, wait: 1.4 });
     if (CP.reduced()) return;
     const load = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
     const [old] = await Promise.all([load(from), load(to)]);
@@ -166,6 +168,8 @@
 
   // Recibo por debajo de la puerta con los puntos que acaban de llegar
   CP.receipt = function (stage, points) {
+    CP.sfx('recibo');
+    CP.sfx('caja', { wait: .75 });
     const old = stage.querySelector('.recibo');
     if (old) old.remove();
     const el = document.createElement('div');
@@ -189,6 +193,7 @@
     el.setAttribute('aria-hidden', 'true');
     ['NEGOCIO', 'REDONDO.'].forEach(w => { const s = document.createElement('span'); s.textContent = w; el.appendChild(s); });
     host.appendChild(el);
+    CP.sfx('hierro', { wait: .52 });
     if (CP.reduced()) return;
     const flat = 'translate(-50%,-50%) rotate(-8deg)';
     el.animate([{ transform: 'translate(-50%,-50%) rotate(-24deg) scale(3)', opacity: 0 }, { transform: flat + ' scale(.92)', opacity: 1, offset: .7 }, { transform: flat, opacity: 1 }],

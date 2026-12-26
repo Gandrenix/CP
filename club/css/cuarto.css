@@ -69,6 +69,7 @@
 .cuarto .cl-sub, .cuarto .sheet-p, .cuarto .bar-note { color: var(--ink); font-size: 15px; line-height: 1.5; }
 .cuarto .cl-label, .cuarto .hud-unit, .cuarto .hud-who { color: var(--muted); font-size: 12px; }
 .cuarto .cl-msg { color: var(--ink); }
+.cuarto .cl-msg:not(:empty) { margin-bottom: 20px; }   /* el borde del botón sale 4px: sin esto pisa la última línea */
 .cuarto .cl-msg.err { color: var(--red-tx); font-weight: 700; }
 .cuarto .cl-foot, .cuarto .cl-foot button { color: var(--ink); }
 .cuarto .cl-foot { font-size: 13px; }

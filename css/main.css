@@ -267,7 +267,7 @@ html:not(.motion) { scroll-behavior: auto; }
 .footer-legal-row { padding-right: calc(var(--gutter) + 72px); display: flex; flex-wrap: wrap; gap: 0 28px; align-items: center; padding-top: 6px; padding-bottom: 6px; }
 .footer-legal-row > * { padding: 10px 0; }
 .footer-legal-row > :first-child { margin-right: auto; }
-.footer-legal button:hover { text-decoration: underline; }
+.footer-legal button:hover, .footer-legal a:hover { text-decoration: underline; }
 
 .mobile-bar { display: none; }
 

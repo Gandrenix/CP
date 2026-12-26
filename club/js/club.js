@@ -123,6 +123,7 @@
       if (!silent) {
         msg.textContent = 'Ese celular todavía no está en el Club. En tu próxima compra pídele al cajero que lo registre y te regalamos ' + R.earn.welcome + ' puntos.';
         msg.classList.add('err');
+        CP.sfx('trombon', { vol: .7 });
         S.sprite.play('sad', { loop: false, onend: () => S.sprite.play('idle', { loop: true }) });
       }
       return;
@@ -467,6 +468,7 @@
     sp.play('ticket', { loop: true });
     S.sheetSprite = sp;
     S.sprite.play('ticket', { loop: true });
+    CP.sfx('timbre');
 
     const tick = () => {
       const left = res.expiresAt - Date.now();
@@ -520,6 +522,7 @@
     S.resetRoom();
     S.busy = true;
     CP.fx.confetti(S.fxEl, S.k, 40);
+    CP.sfx('mordisco', { wait: .3 });
     S.sprite.play('eat', { onend: () => S.sprite.play('jump', { onend: () => { S.busy = false; refresh(); } }) });
     doneSheet('¡Entregado!', 'Disfruta tu premio' + (reward ? ' (' + reward.name + ')' : '') + '. Gracias por ser del parche.', 'sparkle');
     CP.impact($('#sheet-done .hero-spr'));
