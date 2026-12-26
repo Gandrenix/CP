@@ -50,7 +50,8 @@
 .cuarto .controls button { background: var(--cream); color: var(--ink); border: 0; box-shadow: 0 0 0 4px var(--ink), 0 8px 0 0 var(--ink); min-height: 44px; min-width: 44px; margin: 0 2px; }
 .cuarto .controls button:active { transform: translateY(4px); box-shadow: 0 0 0 4px var(--ink); }
 .cuarto .pad { gap: 8px; }
-.cuarto #sound { font-size: 12px; padding: 0 12px; color: var(--ink); }
+.cuarto #sound { flex: none; width: 60px; padding: 0; display: grid; place-items: center; color: var(--ink); }
+.cuarto #sound[aria-pressed=false] .on, .cuarto #sound[aria-pressed=true] .off { display: none; }
 .cuarto #sound[aria-pressed=true] { background: var(--ink); color: var(--cream); }
 .cuarto .hints { background: var(--ink); color: var(--cream); padding: 6px 16px 10px; font-size: 13px; }
 .cuarto .room-banner { background: var(--cream); color: var(--ink); border: 4px solid var(--ink); }
@@ -184,7 +185,20 @@
   .stickers ol { grid-template-columns: repeat(10, 1fr); gap: 6px; }
   .stickers li { font-size: 18px; border-width: 2px; }
 }
+/* Un nombre nunca se parte: en el celular saluda en su propio renglón */
+.cuarto .hud-who { max-width: 50%; overflow-wrap: break-word; }
+@media (max-width: 520px) {
+  .cuarto .hud { flex-wrap: wrap; }
+  .cuarto .hud-who { order: -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; width: 100%; max-width: none; margin: 0 0 6px; text-align: left; }
+  .cuarto .hud-who b { margin: 0; min-width: 0; }
+}
 @media (max-width: 380px) { .cuarto .hud-pts { font-size: 50px; } }
+@media (max-width: 359px) {
+  .cuarto .controls { padding-inline: 8px; }
+  .cuarto .pad { gap: 4px; }
+  .cuarto #sound { width: 48px; }
+  .cuarto .cl-title { font-size: 33px; }
+}
 
 html:not(.motion) .cuarto *, html:not(.motion) .cuarto *::before, html:not(.motion) .cuarto *::after { animation: none !important; transition: none !important; }
 html:not(.motion) .cuarto :is(.impact-rays, .dust) { display: none; }

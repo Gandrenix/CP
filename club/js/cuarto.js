@@ -25,14 +25,13 @@
 
     CP.sfx = (name, o) => { if (audio && sound.getAttribute('aria-pressed') === 'true') audio.play(name, o); };
     sound.onclick = () => {
-      if (!window.CPSonido) { sound.textContent = 'Sonido no disponible'; return; }
+      if (!window.CPSonido) return;
       const enable = sound.getAttribute('aria-pressed') === 'false';
       audio ||= new CPSonido();
       audio.wake();
       audio.mute(!enable);
       if (enable) audio.music('ascensor', .32); else audio.hush();
       sound.setAttribute('aria-pressed', String(enable));
-      sound.textContent = enable ? 'Sonido activo' : 'Sonido apagado';
       setTimeout(() => CP.sfx('timbre2'), 250);
     };
     document.addEventListener('visibilitychange', () => {
